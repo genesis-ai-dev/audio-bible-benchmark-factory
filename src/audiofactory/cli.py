@@ -1,0 +1,367 @@
+"""Command-line interface for Bible Brain Audio Factory (`audiofactory`)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from audiofactory import __version__
+from audiofactory.catalog import DownloadableCatalog
+from audiofactory.client import BibleBrainClient
+from audiofactory.config import FactoryConfig
+from audiofactory.datacommons import DataCommonsClient, parse_dataset_ref
+from audiofactory.panels import (
+    save_panel,
+    select_drama_contrast_panel,
+    select_language_panel,
+)
+from audiofactory.pipeline import materialize_fileset
+from audiofactory.plan import SUPPORTED_TRACKS
+from audiofactory.runner import (
+    execute_experiment,
+    scaffold_experiment,
+    validate_experiment,
+)
+from audiofactory.storage import ResultRegistry
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        prog="audiofactory",
+        description="Reproducible factory & model-training playground for downloadable Bible Brain audio Bibles.",
+    )
+    p.add_argument("--version", action="version", version=f"audiofactory {__version__}")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    # sync-catalog
+    s_sync = sub.add_parser("sync-catalog", help="Fetch /api/download/list and /api/timestamps into local SQLite.")
+    s_sync.add_argument("--workers", type=int, default=10, help="Concurrent page fetch workers.")
+    s_sync.add_argument("--export-summary", type=str, default=None, help="Optional JSON path for catalog stats.")
+
+    # stats
+    sub.add_parser("stats", help="Show summary counts from the local downloadable catalog.")
+
+    # search
+    s_search = sub.add_parser("search", help="Query downloadable audio Bibles in the local catalog.")
+    s_search.add_argument("--iso", type=str, default=None, help="ISO 639-3 code (e.g. abi, eng, swh).")
+    s_search.add_argument("--language", type=str, default=None, help="Substring match on language name.")
+    s_search.add_argument("--licensor", type=str, default=None, help="Substring match on licensor.")
+    s_search.add_argument("--testament", type=str, default=None, choices=["NT", "OT", "Complete", "Portion", "Story"])
+    s_search.add_argument("--non-drama", action="store_true", help="Only non-drama (*1DA) recordings.")
+    s_search.add_argument("--drama", action="store_true", help="Only dramatized (*2DA) recordings.")
+    s_search.add_argument("--has-timestamps", action="store_true", help="Only filesets with verse timestamps.")
+    s_search.add_argument("--has-text", action="store_true", help="Only filesets with paired downloadable text.")
+    s_search.add_argument("--same-bible-text", action="store_true", help="Require exact same-Bible text fileset.")
+    s_search.add_argument("--codec", type=str, default="mp3", help="Codec filter (mp3, opus16, or 'any').")
+    s_search.add_argument("--limit", type=int, default=30)
+
+    # select-panel
+    s_panel = sub.add_parser("select-panel", help="Freeze an outcome-independent multilingual audio panel.")
+    s_panel.add_argument("--name", type=str, required=True, help="Panel name (e.g. audio-triple-v1).")
+    s_panel.add_argument("--kind", type=str, default="multilingual", choices=["multilingual", "drama-contrast"])
+    s_panel.add_argument("--n-languages", type=int, default=12)
+    s_panel.add_argument("--seed", type=int, default=20261130)
+    s_panel.add_argument("--testament", type=str, default="NT")
+    s_panel.add_argument("--allow-drama", action="store_true", help="Allow drama filesets (default: non-drama only).")
+    s_panel.add_argument("--licensor", type=str, default=None, help="Optional licensor filter (e.g. 'Public Domain').")
+    s_panel.add_argument("--english-anchor", type=str, default="ENGESVN1DA")
+    s_panel.add_argument("--out-dir", type=str, default=None, help="Output dir (default: panels/<name>).")
+
+    # materialize
+    s_mat = sub.add_parser(
+        "materialize",
+        help="Download chapters for a verified downloadable fileset, slice verses via ffmpeg, and emit JSONL manifests.",
+    )
+    s_mat.add_argument("fileset_id", type=str, help="Downloadable audio fileset ID (e.g. ABIWBTN1DA).")
+    s_mat.add_argument("--books", type=str, default=None, help="Comma-separated book codes (e.g. MRK,JHN).")
+    s_mat.add_argument("--max-chapters", type=int, default=None, help="Cap chapters downloaded (great for smoke tests).")
+    s_mat.add_argument("--text-fileset", type=str, default=None, help="Override paired text fileset ID.")
+    s_mat.add_argument("--english-anchor", type=str, default=None, help="Parallel English audio fileset (e.g. ENGESVN1DA).")
+    s_mat.add_argument("--no-slice", action="store_true", help="Skip ffmpeg verse slicing (chapter audio + metadata only).")
+    s_mat.add_argument("--format", type=str, default="wav", choices=["wav", "flac", "mp3"])
+    s_mat.add_argument("--sample-rate", type=int, default=16000)
+    s_mat.add_argument("--include-headers", action="store_true", help="Include verse 0 chapter headers.")
+    s_mat.add_argument("--drop-anomalous", action="store_true", help="Exclude anomalous timestamp spans from splits.")
+    s_mat.add_argument("--seed", type=int, default=42)
+
+    # new
+    s_new = sub.add_parser("new", help="Scaffold a new experiment directory under experiments/.")
+    s_new.add_argument("name", type=str, help="Experiment slug/name.")
+    s_new.add_argument("--track", type=str, required=True, choices=sorted(SUPPORTED_TRACKS))
+    s_new.add_argument("--question", type=str, default=None)
+
+    # validate
+    s_val = sub.add_parser("validate", help="Offline validation of an experiment's plan.yaml and module.")
+    s_val.add_argument("experiment_dir", type=str)
+
+    # run
+    s_run = sub.add_parser("run", help="Execute an experiment and persist immutable run artifacts + registry entry.")
+    s_run.add_argument("experiment_dir", type=str)
+    s_run.add_argument("--smoke", type=int, default=None, help="Optional small unit cap for smoke runs.")
+
+    # runs
+    s_runs = sub.add_parser("runs", help="List recent runs recorded in the SQLite result registry.")
+    s_runs.add_argument("--limit", type=int, default=20)
+
+    # Data Commons Developer API commands
+    s_dcl = sub.add_parser("dc-list", help="List published datasets from the Data Commons Developer API.")
+    s_dcl.add_argument("--org", type=str, default=None, help="Filter by organization slug (e.g. xri, masakhane).")
+    s_dcl.add_argument(
+        "--data-type",
+        type=str,
+        default=None,
+        choices=["text", "audio", "video", "parallel_text", "lexical", "other"],
+    )
+    s_dcl.add_argument("--language", type=str, action="append", default=None, help="ISO-639 code (repeatable).")
+    s_dcl.add_argument("--license", type=str, default=None, help="License code (e.g. cc0-1.0, cc-by-sa-4.0).")
+    s_dcl.add_argument("--hosting", type=str, default=None, choices=["hosted", "linked"])
+    s_dcl.add_argument("--search", type=str, default=None, help="Case-insensitive search across title/desc/publisher.")
+    s_dcl.add_argument("--json", action="store_true", dest="as_json", help="Emit raw JSON.")
+
+    s_dci = sub.add_parser("dc-info", help="Show dataset metadata and cardMarkdown from Data Commons.")
+    s_dci.add_argument("dataset", type=str, help="Dataset identifier '<org>/<slug>' (e.g. xri/biafada-kriol-speech).")
+    s_dci.add_argument("--card", action="store_true", help="Print full dataset cardMarkdown.")
+
+    s_dcf = sub.add_parser("dc-files", help="List files inside a Data Commons dataset.")
+    s_dcf.add_argument("dataset", type=str, help="Dataset identifier '<org>/<slug>'.")
+    s_dcf.add_argument("--kind", type=str, default="file", choices=["file", "folder", "all"])
+    s_dcf.add_argument("--prefix", type=str, default=None, help="Filter paths starting with prefix (e.g. pairs/).")
+
+    s_dcd = sub.add_parser("dc-download", help="Download files from a Data Commons dataset into AUDIO_FACTORY_DATA_DIR.")
+    s_dcd.add_argument("dataset", type=str, help="Dataset identifier '<org>/<slug>'.")
+    s_dcd.add_argument("--prefix", type=str, default=None, help="Only download paths starting with prefix.")
+    s_dcd.add_argument("--max-files", type=int, default=None, help="Cap number of files downloaded.")
+    s_dcd.add_argument("--overwrite", action="store_true", help="Re-download files even when cached.")
+    s_dcd.add_argument("--dry-run", action="store_true", help="List files and total size without downloading.")
+
+    return p
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    cfg = FactoryConfig.load()
+
+    if args.command == "sync-catalog":
+        client = BibleBrainClient(cfg.require_api_key(), base_url=cfg.api_base_url)
+        catalog = DownloadableCatalog(cfg.catalog_db)
+
+        def _prog(done: int, total: int) -> None:
+            print(f"[sync-catalog] fetched page {done}/{total}", file=sys.stderr)
+
+        stats = catalog.sync_from_client(client, max_workers=args.workers, progress_cb=_prog)
+        if args.export_summary:
+            catalog.export_summary_json(args.export_summary)
+        print(json.dumps(stats, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "stats":
+        catalog = DownloadableCatalog(cfg.catalog_db)
+        print(json.dumps(catalog.stats(), indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "search":
+        catalog = DownloadableCatalog(cfg.catalog_db)
+        is_drama = False if args.non_drama else (True if args.drama else None)
+        codec = None if args.codec.lower() == "any" else args.codec
+        rows = catalog.query(
+            codec=codec,
+            has_timestamps=True if args.has_timestamps else None,
+            has_paired_text=True if args.has_text else None,
+            same_bible_text_only=args.same_bible_text,
+            is_drama=is_drama,
+            testament=args.testament,
+            iso3=args.iso,
+            licensor_contains=args.licensor,
+            language_contains=args.language,
+            limit=args.limit,
+        )
+        for r in rows:
+            ts_tag = "TS" if r.has_timestamps else "--"
+            dr_tag = "drama" if r.is_drama else "clean"
+            txt_tag = f"text={r.paired_text_fileset_id}({r.paired_text_match})" if r.paired_text_fileset_id else "no-text"
+            print(f"{r.fileset_id:<18} {r.iso3} {r.testament:<7} {dr_tag:<5} {ts_tag}  {txt_tag:<28}  {r.language} [{r.licensor}]")
+        print(f"\nShowing {len(rows)} matching downloadable filesets.", file=sys.stderr)
+        return 0
+
+    if args.command == "select-panel":
+        catalog = DownloadableCatalog(cfg.catalog_db)
+        if args.kind == "drama-contrast":
+            panel = select_drama_contrast_panel(
+                catalog, name=args.name, n_languages=args.n_languages, seed=args.seed, testament=args.testament
+            )
+        else:
+            panel = select_language_panel(
+                catalog,
+                name=args.name,
+                n_languages=args.n_languages,
+                seed=args.seed,
+                testament=args.testament,
+                is_drama=None if args.allow_drama else False,
+                licensor_contains=args.licensor,
+                english_anchor_fileset=args.english_anchor,
+            )
+        out_dir = Path(args.out_dir) if args.out_dir else (cfg.repo_root / "panels" / args.name)
+        saved = save_panel(panel, out_dir)
+        print(json.dumps({"saved": str(saved), "panel_sha256": panel["panel_sha256"]}, indent=2))
+        return 0
+
+    if args.command == "materialize":
+        catalog = DownloadableCatalog(cfg.catalog_db)
+        allowlist = catalog.allowlist()
+        if not allowlist:
+            raise RuntimeError("Local catalog is empty. Run `audiofactory sync-catalog` first.")
+        client = BibleBrainClient(
+            cfg.require_api_key(),
+            base_url=cfg.api_base_url,
+            downloadable_allowlist=allowlist,
+        )
+        books = [b.strip().upper() for b in args.books.split(",") if b.strip()] if args.books else None
+        manifest = materialize_fileset(
+            client=client,
+            catalog=catalog,
+            audio_fileset_id=args.fileset_id,
+            data_dir=cfg.data_dir,
+            books=books,
+            max_chapters=args.max_chapters,
+            text_fileset_id=args.text_fileset,
+            english_anchor_fileset_id=args.english_anchor,
+            slice_verses=not args.no_slice,
+            audio_format=args.format,
+            sample_rate=args.sample_rate,
+            include_headers=args.include_headers,
+            drop_anomalous=args.drop_anomalous,
+            split_seed=args.seed,
+        )
+        print(json.dumps(manifest, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "new":
+        created = scaffold_experiment(
+            cfg.repo_root / "experiments",
+            name=args.name,
+            track=args.track,
+            question=args.question,
+        )
+        print(json.dumps({"created": str(created)}, indent=2))
+        return 0
+
+    if args.command == "validate":
+        print(json.dumps(validate_experiment(args.experiment_dir), indent=2))
+        return 0
+
+    if args.command == "run":
+        res = execute_experiment(args.experiment_dir, config=cfg, smoke=args.smoke)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "runs":
+        reg = ResultRegistry(cfg.runs_dir)
+        print(json.dumps(reg.list(limit=args.limit), indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "dc-list":
+        dc = DataCommonsClient(cfg.require_datacommons_api_key(), base_url=cfg.datacommons_base_url)
+        rows = dc.list_datasets(
+            search=args.search,
+            org=args.org,
+            license_code=args.license,
+            languages=args.language,
+            data_type=args.data_type,
+            hosting=args.hosting,
+        )
+        if args.as_json:
+            print(json.dumps(rows, indent=2, ensure_ascii=False))
+        else:
+            for d in rows:
+                mb = (d.get("size") or 0) / (1024 * 1024)
+                langs = ",".join(d.get("languageCodes") or [])[:18]
+                lic = (d.get("license") or {}).get("code", "")
+                print(
+                    f"{d['identifier']:<44} {d['dataType']:<13} {lic:<14} {mb:8.1f} MB  [{langs}]  {d['title']}"
+                )
+            print(f"\nShowing {len(rows)} Data Commons datasets.", file=sys.stderr)
+        return 0
+
+    if args.command == "dc-info":
+        org, slug = parse_dataset_ref(args.dataset)
+        dc = DataCommonsClient(cfg.require_datacommons_api_key(), base_url=cfg.datacommons_base_url)
+        detail = dc.get_dataset(org, slug)
+        if args.card:
+            print(detail.get("cardMarkdown") or "")
+        else:
+            meta = {k: v for k, v in detail.items() if k != "cardMarkdown"}
+            print(json.dumps(meta, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "dc-files":
+        org, slug = parse_dataset_ref(args.dataset)
+        dc = DataCommonsClient(cfg.require_datacommons_api_key(), base_url=cfg.datacommons_base_url)
+        kind = None if args.kind == "all" else args.kind
+        entries = dc.list_files(org, slug, kind=kind, prefix=args.prefix)
+        total_bytes = 0
+        for e in entries:
+            sz = int(e.get("size") or 0)
+            total_bytes += sz
+            print(f"[{e['kind']:<6}] {sz / (1024 * 1024):8.2f} MB  {e['path']}")
+        print(
+            f"\nTotal: {len(entries)} entries ({total_bytes / (1024 * 1024):.2f} MB).",
+            file=sys.stderr,
+        )
+        return 0
+
+    if args.command == "dc-download":
+        org, slug = parse_dataset_ref(args.dataset)
+        dc = DataCommonsClient(cfg.require_datacommons_api_key(), base_url=cfg.datacommons_base_url)
+        entries = dc.list_files(org, slug, kind="file", prefix=args.prefix)
+        if args.max_files is not None:
+            entries = entries[: args.max_files]
+        dest_root = cfg.data_dir / "datacommons" / org / slug
+        if args.dry_run:
+            total_mb = sum(int(e.get("size") or 0) for e in entries) / (1024 * 1024)
+            print(
+                json.dumps(
+                    {
+                        "dry_run": True,
+                        "dataset": f"{org}/{slug}",
+                        "dest_root": str(dest_root),
+                        "files": [e["path"] for e in entries],
+                        "total_mb": round(total_mb, 2),
+                    },
+                    indent=2,
+                )
+            )
+            return 0
+
+        results = []
+        for idx, entry in enumerate(entries, 1):
+            print(f"[dc-download {idx}/{len(entries)}] {entry['path']}", file=sys.stderr)
+            dl = dc.download_entry(f"{org}/{slug}", entry, dest_root, overwrite=args.overwrite)
+            results.append(
+                {
+                    "path": dl.entry_path,
+                    "local_path": str(dl.local_path),
+                    "bytes": dl.bytes_written,
+                    "sha256": dl.sha256,
+                    "verified": dl.verified,
+                    "cached": dl.cached,
+                }
+            )
+        print(
+            json.dumps(
+                {
+                    "dataset": f"{org}/{slug}",
+                    "dest_root": str(dest_root),
+                    "files_downloaded": len(results),
+                    "total_bytes": sum(r["bytes"] for r in results),
+                    "files": results,
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+        return 0
+
+    return 1

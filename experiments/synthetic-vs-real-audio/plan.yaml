@@ -1,0 +1,15 @@
+schema_version: 1
+name: synthetic-vs-real-audio
+track: synthetic-eval
+question: "How close are AI-generated audio Bibles to real Bible Brain human narrators in acoustic naturalness, prosodic variance, and cross-narrator uniqueness?"
+decision: "Pass indistinguishability bar when an acoustic-prosodic discriminator stays near chance (AUC <= 0.60) while maintaining inter-Bible voice diversity comparable to real Bible Brain narrators."
+baseline_arm: real-bible-brain-narrators
+primary_metric: indistinguishability_auc
+data:
+  panel: panels/audio-triple-v1/panel.json
+  split_unit: speaker
+  require_non_drama: true
+  require_timestamps: true
+execution:
+  model: acoustic-prosody-discriminator-v1
+  seed: 42

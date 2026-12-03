@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "audio-bible-benchmark-factory"
+version = "0.1.0"
+description = "Reproducible benchmark & model-training factory for downloadable audio Bibles (Bible Brain & Data Commons): ASR, TTS, S2ST, Audio QE, Carving"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "Audio Bible Benchmark Factory contributors"}]
+dependencies = [
+  "numpy>=1.26",
+  "python-dotenv>=1.0",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+metrics = [
+  "sacrebleu>=2.4",
+]
+ml = [
+  "torch>=2.3",
+  "torchaudio>=2.3",
+  "transformers>=4.46",
+  "datasets>=3.0",
+  "peft>=0.13",
+  "accelerate>=1.0",
+  "soundfile>=0.12",
+  "librosa>=0.10",
+  "jiwer>=3.0",
+]
+dev = [
+  "pytest>=8",
+  "ruff>=0.6",
+]
+
+[project.scripts]
+audiofactory = "audiofactory.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

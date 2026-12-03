@@ -1,0 +1,79 @@
+{
+  "synced_at": "2026-11-30T23:55:13.273337+00:00",
+  "total_downloadable_filesets": 9111,
+  "by_type": {
+    "text_plain": 1549,
+    "audio": 2980,
+    "audio_stream": 374,
+    "audio_drama": 2418,
+    "text_json": 676,
+    "text_usx": 773,
+    "audio_drama_stream": 341
+  },
+  "mp3_audio_filesets": 2722,
+  "opus_audio_filesets": 2676,
+  "unique_audio_iso3": 1645,
+  "unique_audio_bibles": 1870,
+  "unique_text_iso3": 977,
+  "mp3_audio_with_timestamps": 861,
+  "unique_iso3_with_timestamps": 730,
+  "triple_same_bible_filesets": 619,
+  "triple_same_bible_iso3": 517,
+  "triple_same_iso_filesets": 633,
+  "triple_same_iso_iso3": 525,
+  "non_drama_triple_filesets": 359,
+  "non_drama_triple_iso3": 328,
+  "drama_triple_filesets": 260,
+  "drama_triple_iso3": 246,
+  "public_domain_mp3_filesets": 22,
+  "top_licensors": [
+    [
+      "Hosanna",
+      1953
+    ],
+    [
+      "used with permission",
+      193
+    ],
+    [
+      "Davar Partners International",
+      120
+    ],
+    [
+      "The Word for the World International (TWFTW)",
+      30
+    ],
+    [
+      "Public Domain",
+      22
+    ],
+    [
+      "Nigeria Bible Translation Trust (NBTT)",
+      17
+    ],
+    [
+      "Biblica",
+      17
+    ],
+    [
+      "Wycliffe India",
+      16
+    ],
+    [
+      "Bridge Connectivity Solutions (BCS)",
+      13
+    ],
+    [
+      "New Life Computer Institute (NLCI)",
+      11
+    ],
+    [
+      "Mitla Studios",
+      11
+    ],
+    [
+      "Language Developers and Bible Translators",
+      11
+    ]
+  ]
+}

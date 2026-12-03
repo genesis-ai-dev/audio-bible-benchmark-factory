@@ -1,0 +1,16 @@
+schema_version: 1
+name: audio-icl-carving
+track: carving
+question: "Can Functional-MRI carving (Chantless-style heterogeneous precision) and ternary quantization compress speech/audio-ICL models 3-5x without losing low-resource performance?"
+decision: "Ship a carved audio model if it matches or beats Uniform-Q4_K_M across held-out sparse languages at <= 30% of BF16 footprint."
+baseline_arm: bf16-uncompressed
+primary_metric: cer
+data:
+  panel: panels/audio-triple-v1/panel.json
+  split_unit: chapter
+  require_non_drama: true
+  require_timestamps: true
+execution:
+  model: whisper-large-v3-turbo-or-qwen-omni
+  calibration_languages: 12
+  seed: 42

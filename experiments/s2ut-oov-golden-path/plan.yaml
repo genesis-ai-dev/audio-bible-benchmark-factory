@@ -1,0 +1,16 @@
+schema_version: 1
+name: s2ut-oov-golden-path
+track: s2st
+question: "Can a discrete-unit S2UT model pretrained on 20 audio Bibles adapt to unseen languages on Luke alone, automatically flag dropped-in foreign vocabulary on the waveform, map it to source concepts, and discover a cross-lingual Golden Path elicitation curriculum?"
+decision: "Adopt automated waveform OOV flagging + Golden Path elicitation if (1) OOV detector achieves AUROC >= 0.75 without target text, (2) targeted elicitation beats random elicitation on held-out ROM/HEB/ACT, and (3) cross-lingual Golden Path discovers a compact shared post-Luke concept set."
+baseline_arm: luke-only-s2ut
+primary_metric: auroc
+data:
+  panel: experiments/s2ut-oov-golden-path/panel_20plus4.json
+  split_unit: book
+  require_non_drama: true
+  require_timestamps: true
+  english_anchor: ENGESVN1DA
+execution:
+  model: mimi-s2ut-20lang-v1
+  seed: 42

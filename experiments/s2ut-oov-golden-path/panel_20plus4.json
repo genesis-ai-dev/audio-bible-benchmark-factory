@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "name": "s2ut-oov-golden-path-20plus4",
+  "books": ["LUK", "MRK", "ACT", "ROM", "HEB"],
+  "english_anchor": {
+    "fileset_id": "ENGESVN1DA",
+    "text_fileset_id": "ENGESV",
+    "iso3": "eng",
+    "language": "English (ESV)"
+  },
+  "pretrain_languages": [
+    {"iso3": "hin", "fileset_id": "HINBCSN1DA", "text_fileset_id": "HINBCS", "language": "Hindi", "family": "Indo-Aryan"},
+    {"iso3": "mar", "fileset_id": "MARDPIN1DA", "text_fileset_id": "MARDPI", "language": "Marathi", "family": "Indo-Aryan"},
+    {"iso3": "guj", "fileset_id": "GUJDPIN1DA", "text_fileset_id": "GUJDPI", "language": "Gujarati", "family": "Indo-Aryan"},
+    {"iso3": "ben", "fileset_id": "BENDPIN1DA", "text_fileset_id": "BENDPI", "language": "Bengali", "family": "Indo-Aryan"},
+    {"iso3": "pan", "fileset_id": "PANDPIN1DA", "text_fileset_id": "PANDPI", "language": "Panjabi", "family": "Indo-Aryan"},
+    {"iso3": "tel", "fileset_id": "TELDPIN1DA", "text_fileset_id": "TELDPI", "language": "Telugu", "family": "Dravidian"},
+    {"iso3": "kan", "fileset_id": "KANDPIN1DA", "text_fileset_id": "KANDPI", "language": "Kannada", "family": "Dravidian"},
+    {"iso3": "yor", "fileset_id": "YORDPIN1DA", "text_fileset_id": "YORDPI", "language": "Yoruba", "family": "Niger-Congo"},
+    {"iso3": "hau", "fileset_id": "HAUDPIN1DA", "text_fileset_id": "HAUDPI", "language": "Hausa", "family": "Afroasiatic"},
+    {"iso3": "ibo", "fileset_id": "IBOBIBN1DA", "text_fileset_id": "IBOBIBN_ET", "language": "Igbo", "family": "Niger-Congo"},
+    {"iso3": "lin", "fileset_id": "LINDPIN1DA", "text_fileset_id": "LINDPIN_ET", "language": "Lingala", "family": "Niger-Congo"},
+    {"iso3": "kik", "fileset_id": "KIKKGVN1DA", "text_fileset_id": "KIKKGV", "language": "Kikuyu", "family": "Niger-Congo"},
+    {"iso3": "any", "fileset_id": "ANYWBTN1DA", "text_fileset_id": "ANYWBT", "language": "Anyin", "family": "Niger-Congo"},
+    {"iso3": "vie", "fileset_id": "VIEBIBN1DA", "text_fileset_id": "VIEBIB", "language": "Vietnamese", "family": "Austroasiatic"},
+    {"iso3": "alp", "fileset_id": "ALPWBTN1DA", "text_fileset_id": "ALPWBT", "language": "Alune", "family": "Austronesian"},
+    {"iso3": "kak", "fileset_id": "KAKNTMN1DA", "text_fileset_id": "KAKNTM", "language": "Kalanguya", "family": "Austronesian"},
+    {"iso3": "rap", "fileset_id": "RAPWBTN1DA", "text_fileset_id": "RAPWBT", "language": "Rapanui", "family": "Austronesian"},
+    {"iso3": "agu", "fileset_id": "AGUNVSN1DA", "text_fileset_id": "AGUNVS", "language": "Aguacateco", "family": "Mayan"},
+    {"iso3": "ame", "fileset_id": "AMETBLN1DA", "text_fileset_id": "AMETBL", "language": "Yanesha'", "family": "Arawakan"},
+    {"iso3": "fin", "fileset_id": "FIN38VN1DA", "text_fileset_id": "FIN38V", "language": "Finnish", "family": "Uralic"}
+  ],
+  "heldout_languages": [
+    {"iso3": "abi", "fileset_id": "ABIWBTN1DA", "text_fileset_id": "ABIWBT", "language": "Abidji", "family": "Niger-Congo (Kwa)", "expected_neighbor": "any"},
+    {"iso3": "asm", "fileset_id": "ASMDPIN1DA", "text_fileset_id": "ASMDPI", "language": "Assamese", "family": "Indo-Aryan", "expected_neighbor": "ben"},
+    {"iso3": "btt", "fileset_id": "BTTPDTN1DA", "text_fileset_id": "BTTPDT", "language": "Bete-Bendi", "family": "Niger-Congo (Benue-Congo, PD)", "expected_neighbor": "ibo"},
+    {"iso3": "pap", "fileset_id": "PAPTBLN1DA", "text_fileset_id": "PAPTBL", "language": "Tohono O'odham", "family": "Uto-Aztecan (PD)", "expected_neighbor": "agu"}
+  ]
+}

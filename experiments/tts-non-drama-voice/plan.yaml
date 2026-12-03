@@ -1,0 +1,18 @@
+schema_version: 1
+name: tts-non-drama-voice
+track: tts
+question: "How cleanly can single-speaker non-drama (*1DA) verse-sliced Bible Brain corpora train or adapt low-resource scripture TTS voices (IMS-Toucan, F5-TTS, Qwen/Orpheus)?"
+decision: "Select voice-adaptation recipe that minimizes roundtrip ASR CER while preserving natural narrator prosody and low speaker-embedding drift."
+baseline_arm: zero-shot-voice-clone
+primary_metric: mos_proxy
+data:
+  panel: panels/audio-triple-v1/panel.json
+  split_unit: chapter
+  require_non_drama: true
+  require_timestamps: true
+  min_duration_s: 1.0
+  max_duration_s: 18.0
+  sample_rate: 24000
+execution:
+  model: ims-toucan-v3
+  seed: 42

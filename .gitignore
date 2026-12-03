@@ -1,0 +1,41 @@
+# Credentials & local machine config (NEVER commit)
+.env
+.env.*
+!.env.example
+
+# Large downloaded audio, caches, and materialized datasets
+data/
+*.mp3
+*.wav
+*.flac
+*.ogg
+*.opus
+*.zip
+*.tar
+*.tar.gz
+*.pt
+*.pth
+*.safetensors
+*.gguf
+*.bin
+*.onnx
+
+# Local SQLite registries & scratch runs (commit curated reports/panels selectively)
+runs/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Python / build artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store

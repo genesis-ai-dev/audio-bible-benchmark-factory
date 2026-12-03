@@ -1,0 +1,22 @@
+schema_version: 1
+name: audio-anomaly-qe
+track: anomaly-qe
+question: "Can reference-free cross-verse duration & speaking-rate relational geometry detect corrupted, truncated, or misaligned Bible audio verses without pretrained ASR?"
+decision: "Adopt duration+acoustic relational geometry as the fast CPU pre-filter and QE signal for audio Bible QA if AUROC >= 0.85 on unseen languages."
+baseline_arm: duration-isomorphism-v1
+primary_metric: auroc
+data:
+  panel: panels/audio-triple-v1/panel.json
+  split_unit: chapter
+  require_non_drama: true
+  require_timestamps: true
+  english_anchor: ENGESVN1DA
+  dataset_glob: "datasets/*/all_verses.jsonl"
+execution:
+  model: duration-isomorphism-v1
+  seed: 42
+  corruption_modes:
+    - truncate_half
+    - swap_random_verse
+    - double_duration
+    - silence_pad_extreme

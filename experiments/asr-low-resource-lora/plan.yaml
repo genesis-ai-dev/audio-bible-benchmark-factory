@@ -1,0 +1,20 @@
+schema_version: 1
+name: asr-low-resource-lora
+track: asr
+question: "How much does lightweight adapter/LoRA fine-tuning on 50-500 clean non-drama Bible Brain verses reduce CER/WER on unseen held-out chapters?"
+decision: "Adopt LoRA/MMS-adapter recipe if held-out chapter CER drops >= 5 points relative across the 12-language panel (95% CI excluding zero)."
+baseline_arm: zero-shot-mms-or-whisper
+primary_metric: cer
+data:
+  panel: panels/audio-triple-v1/panel.json
+  split_unit: chapter
+  require_non_drama: true
+  require_timestamps: true
+  sample_rate: 16000
+execution:
+  model: facebook/mms-1b-all
+  lora_r: 16
+  lora_alpha: 32
+  learning_rate: 3.0e-4
+  max_steps: 400
+  seed: 42

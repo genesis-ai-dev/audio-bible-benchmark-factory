@@ -1,0 +1,2170 @@
+{
+  "ab_elicitation": {
+    "k_elicit": 150,
+    "mean_luke_only_ce": 3.6707,
+    "mean_random_ce": 3.5667,
+    "mean_targeted_ce": 3.5617,
+    "mean_luke_leak_rate": 0.5131,
+    "mean_targeted_leak_rate": 0.5079,
+    "per_language": {
+      "abi": {
+        "language": "Abidji",
+        "eval_verses": 911,
+        "k_elicited": 150,
+        "luke_only": {
+          "n_verses": 911,
+          "heldout_unit_ce": 3.6167,
+          "heldout_ppl": 37.22,
+          "foreign_leak_frame_rate": 0.5599
+        },
+        "random_150": {
+          "n_verses": 911,
+          "heldout_unit_ce": 3.5575,
+          "heldout_ppl": 35.07,
+          "foreign_leak_frame_rate": 0.5397
+        },
+        "targeted_150": {
+          "n_verses": 911,
+          "heldout_unit_ce": 3.5537,
+          "heldout_ppl": 34.94,
+          "foreign_leak_frame_rate": 0.5293
+        },
+        "delta_ce_targeted_vs_random": -0.0038,
+        "delta_ce_targeted_vs_luke": -0.063
+      },
+      "asm": {
+        "language": "Assamese",
+        "eval_verses": 778,
+        "k_elicited": 150,
+        "luke_only": {
+          "n_verses": 778,
+          "heldout_unit_ce": 3.7274,
+          "heldout_ppl": 41.57,
+          "foreign_leak_frame_rate": 0.5766
+        },
+        "random_150": {
+          "n_verses": 778,
+          "heldout_unit_ce": 3.7004,
+          "heldout_ppl": 40.46,
+          "foreign_leak_frame_rate": 0.5791
+        },
+        "targeted_150": {
+          "n_verses": 778,
+          "heldout_unit_ce": 3.6949,
+          "heldout_ppl": 40.24,
+          "foreign_leak_frame_rate": 0.5502
+        },
+        "delta_ce_targeted_vs_random": -0.0055,
+        "delta_ce_targeted_vs_luke": -0.0325
+      },
+      "btt": {
+        "language": "Bete-Bendi",
+        "eval_verses": 873,
+        "k_elicited": 150,
+        "luke_only": {
+          "n_verses": 873,
+          "heldout_unit_ce": 3.2287,
+          "heldout_ppl": 25.25,
+          "foreign_leak_frame_rate": 0.5356
+        },
+        "random_150": {
+          "n_verses": 873,
+          "heldout_unit_ce": 3.1831,
+          "heldout_ppl": 24.12,
+          "foreign_leak_frame_rate": 0.5594
+        },
+        "targeted_150": {
+          "n_verses": 873,
+          "heldout_unit_ce": 3.1793,
+          "heldout_ppl": 24.03,
+          "foreign_leak_frame_rate": 0.574
+        },
+        "delta_ce_targeted_vs_random": -0.0038,
+        "delta_ce_targeted_vs_luke": -0.0494
+      },
+      "pap": {
+        "language": "Tohono O'odham",
+        "eval_verses": 765,
+        "k_elicited": 150,
+        "luke_only": {
+          "n_verses": 765,
+          "heldout_unit_ce": 4.1099,
+          "heldout_ppl": 60.94,
+          "foreign_leak_frame_rate": 0.3805
+        },
+        "random_150": {
+          "n_verses": 765,
+          "heldout_unit_ce": 3.8257,
+          "heldout_ppl": 45.86,
+          "foreign_leak_frame_rate": 0.4187
+        },
+        "targeted_150": {
+          "n_verses": 765,
+          "heldout_unit_ce": 3.8191,
+          "heldout_ppl": 45.56,
+          "foreign_leak_frame_rate": 0.3782
+        },
+        "delta_ce_targeted_vs_random": -0.0066,
+        "delta_ce_targeted_vs_luke": -0.2908
+      }
+    }
+  },
+  "golden_path": {
+    "total_5book_content_words": 4556,
+    "luke_covered_words": 2359,
+    "luke_coverage_pct": 51.8,
+    "luke_plus_150_coverage_pct": 67.1,
+    "luke_plus_300_coverage_pct": 77.0,
+    "from_scratch_verses_to_match_luke": 397,
+    "from_scratch_600v_coverage_pct": 66.9,
+    "universal_flagged_concepts": [],
+    "post_luke_golden_path_verses": [
+      {
+        "rank": 1,
+        "vref": "ACT 15:40",
+        "book": "ACT",
+        "new_concepts": [
+          "grace",
+          "paul",
+          "silas"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2362
+      },
+      {
+        "rank": 2,
+        "vref": "ACT 13:1",
+        "book": "ACT",
+        "new_concepts": [
+          "antioch",
+          "barnabas",
+          "church",
+          "court",
+          "lucius",
+          "manaen",
+          "niger",
+          "saul"
+        ],
+        "new_concept_count": 8,
+        "cumulative_covered_words": 2370
+      },
+      {
+        "rank": 3,
+        "vref": "ACT 27:2",
+        "book": "ACT",
+        "new_concepts": [
+          "adramyttium",
+          "aristarchus",
+          "asia",
+          "coast",
+          "embarking",
+          "macedonian",
+          "ports",
+          "sail",
+          "ship",
+          "thessalonica"
+        ],
+        "new_concept_count": 10,
+        "cumulative_covered_words": 2380
+      },
+      {
+        "rank": 4,
+        "vref": "ROM 8:20",
+        "book": "ROM",
+        "new_concepts": [
+          "creation",
+          "futility",
+          "hope",
+          "subjected",
+          "willingly"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2385
+      },
+      {
+        "rank": 5,
+        "vref": "ROM 2:29",
+        "book": "ROM",
+        "new_concepts": [
+          "circumcision",
+          "inwardly",
+          "jew",
+          "letter",
+          "matter"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2390
+      },
+      {
+        "rank": 6,
+        "vref": "ACT 25:13",
+        "book": "ACT",
+        "new_concepts": [
+          "agrippa",
+          "bernice",
+          "caesarea",
+          "festus"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2394
+      },
+      {
+        "rank": 7,
+        "vref": "ACT 2:10",
+        "book": "ACT",
+        "new_concepts": [
+          "belonging",
+          "egypt",
+          "libya",
+          "pamphylia",
+          "parts",
+          "phrygia",
+          "rome",
+          "visitors"
+        ],
+        "new_concept_count": 8,
+        "cumulative_covered_words": 2402
+      },
+      {
+        "rank": 8,
+        "vref": "ROM 5:16",
+        "book": "ROM",
+        "new_concepts": [
+          "free",
+          "gift",
+          "justification",
+          "result",
+          "trespass",
+          "trespasses"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2408
+      },
+      {
+        "rank": 9,
+        "vref": "ACT 24:22",
+        "book": "ACT",
+        "new_concepts": [
+          "accurate",
+          "case",
+          "decide",
+          "felix",
+          "lysias",
+          "tribune"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2414
+      },
+      {
+        "rank": 10,
+        "vref": "HEB 9:9",
+        "book": "HEB",
+        "new_concepts": [
+          "arrangement",
+          "conscience",
+          "offered",
+          "perfect",
+          "symbolic",
+          "worshiper"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2420
+      },
+      {
+        "rank": 11,
+        "vref": "ROM 6:19",
+        "book": "ROM",
+        "new_concepts": [
+          "human",
+          "impurity",
+          "lawlessness",
+          "limitations",
+          "members",
+          "natural",
+          "presented",
+          "sanctification",
+          "slaves"
+        ],
+        "new_concept_count": 9,
+        "cumulative_covered_words": 2429
+      },
+      {
+        "rank": 12,
+        "vref": "ROM 4:5",
+        "book": "ROM",
+        "new_concepts": [
+          "believes",
+          "counted",
+          "justifies",
+          "ungodly"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2433
+      },
+      {
+        "rank": 13,
+        "vref": "ROM 16:21",
+        "book": "ROM",
+        "new_concepts": [
+          "fellow",
+          "greets",
+          "jason",
+          "kinsmen",
+          "sosipater",
+          "timothy",
+          "worker"
+        ],
+        "new_concept_count": 7,
+        "cumulative_covered_words": 2440
+      },
+      {
+        "rank": 14,
+        "vref": "ROM 15:26",
+        "book": "ROM",
+        "new_concepts": [
+          "achaia",
+          "contribution",
+          "macedonia",
+          "saints"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2444
+      },
+      {
+        "rank": 15,
+        "vref": "ROM 11:24",
+        "book": "ROM",
+        "new_concepts": [
+          "contrary",
+          "cultivated",
+          "grafted",
+          "nature",
+          "olive",
+          "wild"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2450
+      },
+      {
+        "rank": 16,
+        "vref": "ACT 25:16",
+        "book": "ACT",
+        "new_concepts": [
+          "accused",
+          "accusers",
+          "charge",
+          "defense",
+          "romans"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2455
+      },
+      {
+        "rank": 17,
+        "vref": "ROM 9:4",
+        "book": "ROM",
+        "new_concepts": [
+          "adoption",
+          "belong",
+          "covenants",
+          "israelites",
+          "promises"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2460
+      },
+      {
+        "rank": 18,
+        "vref": "ACT 9:10",
+        "book": "ACT",
+        "new_concepts": [
+          "ananias",
+          "damascus"
+        ],
+        "new_concept_count": 2,
+        "cumulative_covered_words": 2462
+      },
+      {
+        "rank": 19,
+        "vref": "HEB 10:22",
+        "book": "HEB",
+        "new_concepts": [
+          "assurance",
+          "bodies",
+          "draw",
+          "pure",
+          "sprinkled",
+          "washed"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2468
+      },
+      {
+        "rank": 20,
+        "vref": "ACT 19:26",
+        "book": "ACT",
+        "new_concepts": [
+          "almost",
+          "ephesus",
+          "gods",
+          "persuaded"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2472
+      },
+      {
+        "rank": 21,
+        "vref": "ACT 21:39",
+        "book": "ACT",
+        "new_concepts": [
+          "cilicia",
+          "citizen",
+          "obscure",
+          "permit",
+          "tarsus"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2477
+      },
+      {
+        "rank": 22,
+        "vref": "ACT 7:43",
+        "book": "ACT",
+        "new_concepts": [
+          "babylon",
+          "beyond",
+          "exile",
+          "images",
+          "moloch",
+          "rephan",
+          "star",
+          "tent"
+        ],
+        "new_concept_count": 8,
+        "cumulative_covered_words": 2485
+      },
+      {
+        "rank": 23,
+        "vref": "ACT 11:19",
+        "book": "ACT",
+        "new_concepts": [
+          "cyprus",
+          "persecution",
+          "phoenicia",
+          "stephen",
+          "traveled"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2490
+      },
+      {
+        "rank": 24,
+        "vref": "HEB 7:18",
+        "book": "HEB",
+        "new_concepts": [
+          "aside",
+          "former",
+          "uselessness",
+          "weakness"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2494
+      },
+      {
+        "rank": 25,
+        "vref": "ACT 15:20",
+        "book": "ACT",
+        "new_concepts": [
+          "abstain",
+          "idols",
+          "immorality",
+          "polluted",
+          "sexual",
+          "strangled"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2500
+      },
+      {
+        "rank": 26,
+        "vref": "ACT 16:21",
+        "book": "ACT",
+        "new_concepts": [
+          "accept",
+          "advocate",
+          "customs",
+          "practice"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2504
+      },
+      {
+        "rank": 27,
+        "vref": "ACT 27:17",
+        "book": "ACT",
+        "new_concepts": [
+          "aground",
+          "fearing",
+          "gear",
+          "hoisting",
+          "lowered",
+          "run",
+          "supports",
+          "syrtis",
+          "undergird",
+          "used"
+        ],
+        "new_concept_count": 10,
+        "cumulative_covered_words": 2514
+      },
+      {
+        "rank": 28,
+        "vref": "ACT 18:2",
+        "book": "ACT",
+        "new_concepts": [
+          "aquila",
+          "claudius",
+          "italy",
+          "native",
+          "pontus",
+          "priscilla",
+          "recently"
+        ],
+        "new_concept_count": 7,
+        "cumulative_covered_words": 2521
+      },
+      {
+        "rank": 29,
+        "vref": "HEB 7:15",
+        "book": "HEB",
+        "new_concepts": [
+          "arises",
+          "becomes",
+          "evident",
+          "melchizedek"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2525
+      },
+      {
+        "rank": 30,
+        "vref": "ROM 12:8",
+        "book": "ROM",
+        "new_concepts": [
+          "acts",
+          "cheerfulness",
+          "contributes",
+          "exhortation",
+          "exhorts",
+          "generosity",
+          "leads",
+          "zeal"
+        ],
+        "new_concept_count": 8,
+        "cumulative_covered_words": 2533
+      },
+      {
+        "rank": 31,
+        "vref": "ACT 27:13",
+        "book": "ACT",
+        "new_concepts": [
+          "anchor",
+          "blew",
+          "close",
+          "crete",
+          "gently",
+          "obtained",
+          "shore"
+        ],
+        "new_concept_count": 7,
+        "cumulative_covered_words": 2540
+      },
+      {
+        "rank": 32,
+        "vref": "ACT 16:22",
+        "book": "ACT",
+        "new_concepts": [
+          "attacking",
+          "joined",
+          "magistrates",
+          "orders",
+          "rods",
+          "tore"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2546
+      },
+      {
+        "rank": 33,
+        "vref": "ACT 14:3",
+        "book": "ACT",
+        "new_concepts": [
+          "boldly",
+          "granting",
+          "wonders"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2549
+      },
+      {
+        "rank": 34,
+        "vref": "ACT 18:12",
+        "book": "ACT",
+        "new_concepts": [
+          "attack",
+          "gallio",
+          "proconsul",
+          "tribunal",
+          "united"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2554
+      },
+      {
+        "rank": 35,
+        "vref": "HEB 12:15",
+        "book": "HEB",
+        "new_concepts": [
+          "bitterness",
+          "causes",
+          "defiled",
+          "obtain",
+          "springs"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2559
+      },
+      {
+        "rank": 36,
+        "vref": "ROM 11:22",
+        "book": "ROM",
+        "new_concepts": [
+          "continue",
+          "kindness",
+          "note",
+          "severity"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2563
+      },
+      {
+        "rank": 37,
+        "vref": "ACT 13:15",
+        "book": "ACT",
+        "new_concepts": [
+          "encouragement",
+          "message",
+          "reading"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2566
+      },
+      {
+        "rank": 38,
+        "vref": "HEB 13:4",
+        "book": "HEB",
+        "new_concepts": [
+          "adulterous",
+          "held",
+          "immoral",
+          "sexually",
+          "undefiled"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2571
+      },
+      {
+        "rank": 39,
+        "vref": "ACT 11:5",
+        "book": "ACT",
+        "new_concepts": [
+          "corners",
+          "descending",
+          "joppa",
+          "sheet",
+          "trance"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2576
+      },
+      {
+        "rank": 40,
+        "vref": "ACT 16:1",
+        "book": "ACT",
+        "new_concepts": [
+          "believer",
+          "derbe",
+          "greek",
+          "lystra"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2580
+      },
+      {
+        "rank": 41,
+        "vref": "ROM 1:25",
+        "book": "ROM",
+        "new_concepts": [
+          "amen",
+          "creator",
+          "creature",
+          "exchanged",
+          "lie"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2585
+      },
+      {
+        "rank": 42,
+        "vref": "ACT 25:11",
+        "book": "ACT",
+        "new_concepts": [
+          "appeal",
+          "committed",
+          "deserve",
+          "wrongdoer"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2589
+      },
+      {
+        "rank": 43,
+        "vref": "ACT 18:4",
+        "book": "ACT",
+        "new_concepts": [
+          "greeks",
+          "persuade",
+          "reasoned"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2592
+      },
+      {
+        "rank": 44,
+        "vref": "HEB 11:37",
+        "book": "HEB",
+        "new_concepts": [
+          "afflicted",
+          "destitute",
+          "goats",
+          "mistreated",
+          "sawn",
+          "stoned"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2598
+      },
+      {
+        "rank": 45,
+        "vref": "ACT 23:11",
+        "book": "ACT",
+        "new_concepts": [
+          "courage",
+          "facts",
+          "testified",
+          "testify"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2602
+      },
+      {
+        "rank": 46,
+        "vref": "ROM 9:33",
+        "book": "ROM",
+        "new_concepts": [
+          "laying",
+          "offense",
+          "stumbling",
+          "zion"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2606
+      },
+      {
+        "rank": 47,
+        "vref": "ACT 26:14",
+        "book": "ACT",
+        "new_concepts": [
+          "goads",
+          "hebrew",
+          "kick",
+          "language",
+          "persecuting"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2611
+      },
+      {
+        "rank": 48,
+        "vref": "ACT 16:27",
+        "book": "ACT",
+        "new_concepts": [
+          "doors",
+          "escaped",
+          "jailer",
+          "prisoners"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2615
+      },
+      {
+        "rank": 49,
+        "vref": "HEB 5:8",
+        "book": "HEB",
+        "new_concepts": [
+          "although",
+          "obedience"
+        ],
+        "new_concept_count": 2,
+        "cumulative_covered_words": 2617
+      },
+      {
+        "rank": 50,
+        "vref": "ACT 28:7",
+        "book": "ACT",
+        "new_concepts": [
+          "entertained",
+          "hospitably",
+          "island",
+          "lands",
+          "neighborhood",
+          "publius"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2623
+      },
+      {
+        "rank": 51,
+        "vref": "ACT 21:30",
+        "book": "ACT",
+        "new_concepts": [
+          "dragged",
+          "gates",
+          "stirred"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2626
+      },
+      {
+        "rank": 52,
+        "vref": "ROM 1:29",
+        "book": "ROM",
+        "new_concepts": [
+          "deceit",
+          "envy",
+          "gossips",
+          "malice",
+          "maliciousness",
+          "strife",
+          "unrighteousness"
+        ],
+        "new_concept_count": 7,
+        "cumulative_covered_words": 2633
+      },
+      {
+        "rank": 53,
+        "vref": "ACT 16:12",
+        "book": "ACT",
+        "new_concepts": [
+          "colony",
+          "district",
+          "philippi",
+          "roman"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2637
+      },
+      {
+        "rank": 54,
+        "vref": "ACT 27:10",
+        "book": "ACT",
+        "new_concepts": [
+          "cargo",
+          "injury",
+          "loss",
+          "sirs",
+          "voyage"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2642
+      },
+      {
+        "rank": 55,
+        "vref": "ROM 14:1",
+        "book": "ROM",
+        "new_concepts": [
+          "opinions",
+          "quarrel",
+          "weak",
+          "welcome"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2646
+      },
+      {
+        "rank": 56,
+        "vref": "HEB 13:17",
+        "book": "HEB",
+        "new_concepts": [
+          "advantage",
+          "groaning",
+          "leaders",
+          "souls",
+          "submit"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2651
+      },
+      {
+        "rank": 57,
+        "vref": "ACT 4:6",
+        "book": "ACT",
+        "new_concepts": [
+          "alexander",
+          "family",
+          "priestly"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2654
+      },
+      {
+        "rank": 58,
+        "vref": "ACT 17:18",
+        "book": "ACT",
+        "new_concepts": [
+          "babbler",
+          "conversed",
+          "divinities",
+          "epicurean",
+          "foreign",
+          "philosophers",
+          "preacher",
+          "seems",
+          "stoic"
+        ],
+        "new_concept_count": 9,
+        "cumulative_covered_words": 2663
+      },
+      {
+        "rank": 59,
+        "vref": "ACT 13:34",
+        "book": "ACT",
+        "new_concepts": [
+          "blessings",
+          "corruption",
+          "fact"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2666
+      },
+      {
+        "rank": 60,
+        "vref": "ACT 27:41",
+        "book": "ACT",
+        "new_concepts": [
+          "bow",
+          "immovable",
+          "reef",
+          "stern",
+          "striking",
+          "stuck",
+          "surf",
+          "vessel"
+        ],
+        "new_concept_count": 8,
+        "cumulative_covered_words": 2674
+      },
+      {
+        "rank": 61,
+        "vref": "HEB 10:32",
+        "book": "HEB",
+        "new_concepts": [
+          "endured",
+          "enlightened",
+          "recall",
+          "struggle",
+          "sufferings"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2679
+      },
+      {
+        "rank": 62,
+        "vref": "ACT 10:17",
+        "book": "ACT",
+        "new_concepts": [
+          "cornelius",
+          "inquiry",
+          "mean"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2682
+      },
+      {
+        "rank": 63,
+        "vref": "HEB 6:17",
+        "book": "HEB",
+        "new_concepts": [
+          "character",
+          "convincingly",
+          "guaranteed",
+          "heirs",
+          "unchangeable"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2687
+      },
+      {
+        "rank": 64,
+        "vref": "ACT 19:9",
+        "book": "ACT",
+        "new_concepts": [
+          "congregation",
+          "hall",
+          "stubborn",
+          "tyrannus",
+          "unbelief"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2692
+      },
+      {
+        "rank": 65,
+        "vref": "ACT 19:29",
+        "book": "ACT",
+        "new_concepts": [
+          "companions",
+          "confusion",
+          "dragging",
+          "gaius",
+          "macedonians",
+          "theater",
+          "travel"
+        ],
+        "new_concept_count": 7,
+        "cumulative_covered_words": 2699
+      },
+      {
+        "rank": 66,
+        "vref": "ACT 17:5",
+        "book": "ACT",
+        "new_concepts": [
+          "attacked",
+          "formed",
+          "jealous",
+          "mob",
+          "rabble",
+          "uproar"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2705
+      },
+      {
+        "rank": 67,
+        "vref": "ACT 27:12",
+        "book": "ACT",
+        "new_concepts": [
+          "facing",
+          "harbor",
+          "majority",
+          "northwest",
+          "phoenix",
+          "somehow",
+          "southwest",
+          "suitable",
+          "winter"
+        ],
+        "new_concept_count": 9,
+        "cumulative_covered_words": 2714
+      },
+      {
+        "rank": 68,
+        "vref": "ROM 3:13",
+        "book": "ROM",
+        "new_concepts": [
+          "asps",
+          "deceive",
+          "grave",
+          "throat",
+          "tongues",
+          "venom"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2720
+      },
+      {
+        "rank": 69,
+        "vref": "ROM 14:19",
+        "book": "ROM",
+        "new_concepts": [
+          "makes",
+          "mutual",
+          "pursue",
+          "upbuilding"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2724
+      },
+      {
+        "rank": 70,
+        "vref": "ACT 4:13",
+        "book": "ACT",
+        "new_concepts": [
+          "boldness",
+          "common",
+          "uneducated"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2727
+      },
+      {
+        "rank": 71,
+        "vref": "HEB 12:5",
+        "book": "HEB",
+        "new_concepts": [
+          "addresses",
+          "discipline",
+          "lightly",
+          "regard",
+          "weary"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2732
+      },
+      {
+        "rank": 72,
+        "vref": "ROM 1:23",
+        "book": "ROM",
+        "new_concepts": [
+          "animals",
+          "creeping",
+          "immortal",
+          "mortal",
+          "resembling"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2737
+      },
+      {
+        "rank": 73,
+        "vref": "ACT 23:10",
+        "book": "ACT",
+        "new_concepts": [
+          "barracks",
+          "dissension",
+          "force",
+          "violent"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2741
+      },
+      {
+        "rank": 74,
+        "vref": "ACT 27:43",
+        "book": "ACT",
+        "new_concepts": [
+          "jump",
+          "overboard",
+          "plan",
+          "swim",
+          "wishing"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2746
+      },
+      {
+        "rank": 75,
+        "vref": "ACT 7:51",
+        "book": "ACT",
+        "new_concepts": [
+          "necked",
+          "resist",
+          "stiff",
+          "uncircumcised"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2750
+      },
+      {
+        "rank": 76,
+        "vref": "ACT 19:28",
+        "book": "ACT",
+        "new_concepts": [
+          "artemis",
+          "enraged",
+          "ephesians"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2753
+      },
+      {
+        "rank": 77,
+        "vref": "HEB 2:2",
+        "book": "HEB",
+        "new_concepts": [
+          "disobedience",
+          "reliable",
+          "retribution",
+          "transgression"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2757
+      },
+      {
+        "rank": 78,
+        "vref": "ACT 24:25",
+        "book": "ACT",
+        "new_concepts": [
+          "alarmed",
+          "control",
+          "self",
+          "summon"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2761
+      },
+      {
+        "rank": 79,
+        "vref": "ACT 28:23",
+        "book": "ACT",
+        "new_concepts": [
+          "convince",
+          "expounded",
+          "numbers",
+          "testifying",
+          "till",
+          "trying"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2767
+      },
+      {
+        "rank": 80,
+        "vref": "HEB 9:6",
+        "book": "HEB",
+        "new_concepts": [
+          "duties",
+          "performing",
+          "regularly",
+          "ritual",
+          "section"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2772
+      },
+      {
+        "rank": 81,
+        "vref": "ACT 9:39",
+        "book": "ACT",
+        "new_concepts": [
+          "beside",
+          "dorcas",
+          "showing"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2775
+      },
+      {
+        "rank": 82,
+        "vref": "MRK 4:20",
+        "book": "MRK",
+        "new_concepts": [
+          "sixtyfold",
+          "sown",
+          "thirtyfold"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2778
+      },
+      {
+        "rank": 83,
+        "vref": "HEB 13:9",
+        "book": "HEB",
+        "new_concepts": [
+          "benefited",
+          "diverse",
+          "foods",
+          "strange",
+          "strengthened",
+          "teachings"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2784
+      },
+      {
+        "rank": 84,
+        "vref": "HEB 2:11",
+        "book": "HEB",
+        "new_concepts": [
+          "sanctified",
+          "sanctifies",
+          "source"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2787
+      },
+      {
+        "rank": 85,
+        "vref": "HEB 11:10",
+        "book": "HEB",
+        "new_concepts": [
+          "builder",
+          "designer",
+          "forward",
+          "foundations"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2791
+      },
+      {
+        "rank": 86,
+        "vref": "MRK 7:9",
+        "book": "MRK",
+        "new_concepts": [
+          "establish",
+          "rejecting",
+          "tradition"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2794
+      },
+      {
+        "rank": 87,
+        "vref": "ROM 8:9",
+        "book": "ROM",
+        "new_concepts": [
+          "dwells",
+          "however"
+        ],
+        "new_concept_count": 2,
+        "cumulative_covered_words": 2796
+      },
+      {
+        "rank": 88,
+        "vref": "HEB 10:33",
+        "book": "HEB",
+        "new_concepts": [
+          "affliction",
+          "exposed",
+          "publicly",
+          "sometimes"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2800
+      },
+      {
+        "rank": 89,
+        "vref": "ACT 2:9",
+        "book": "ACT",
+        "new_concepts": [
+          "cappadocia",
+          "elamites",
+          "medes",
+          "mesopotamia",
+          "parthians",
+          "residents"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2806
+      },
+      {
+        "rank": 90,
+        "vref": "ACT 28:18",
+        "book": "ACT",
+        "new_concepts": [
+          "examined",
+          "penalty",
+          "wished"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2809
+      },
+      {
+        "rank": 91,
+        "vref": "ACT 17:29",
+        "book": "ACT",
+        "new_concepts": [
+          "art",
+          "divine",
+          "gold",
+          "image",
+          "imagination"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2814
+      },
+      {
+        "rank": 92,
+        "vref": "ROM 8:35",
+        "book": "ROM",
+        "new_concepts": [
+          "nakedness",
+          "separate",
+          "tribulation"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2817
+      },
+      {
+        "rank": 93,
+        "vref": "ACT 27:40",
+        "book": "ACT",
+        "new_concepts": [
+          "anchors",
+          "beach",
+          "foresail",
+          "loosening",
+          "ropes",
+          "rudders"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2823
+      },
+      {
+        "rank": 94,
+        "vref": "HEB 11:29",
+        "book": "HEB",
+        "new_concepts": [
+          "attempted",
+          "crossed",
+          "egyptians",
+          "red"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2827
+      },
+      {
+        "rank": 95,
+        "vref": "ACT 7:10",
+        "book": "ACT",
+        "new_concepts": [
+          "afflictions",
+          "pharaoh",
+          "rescued"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2830
+      },
+      {
+        "rank": 96,
+        "vref": "ACT 4:25",
+        "book": "ACT",
+        "new_concepts": [
+          "plot",
+          "rage",
+          "vain"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2833
+      },
+      {
+        "rank": 97,
+        "vref": "ACT 13:51",
+        "book": "ACT",
+        "new_concepts": [
+          "iconium",
+          "shook"
+        ],
+        "new_concept_count": 2,
+        "cumulative_covered_words": 2835
+      },
+      {
+        "rank": 98,
+        "vref": "ACT 27:6",
+        "book": "ACT",
+        "new_concepts": [
+          "alexandria",
+          "board",
+          "sailing"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2838
+      },
+      {
+        "rank": 99,
+        "vref": "ACT 17:26",
+        "book": "ACT",
+        "new_concepts": [
+          "allotted",
+          "boundaries",
+          "dwelling",
+          "mankind",
+          "periods"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2843
+      },
+      {
+        "rank": 100,
+        "vref": "ACT 16:23",
+        "book": "ACT",
+        "new_concepts": [
+          "blows",
+          "inflicted",
+          "ordering",
+          "safely"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2847
+      },
+      {
+        "rank": 101,
+        "vref": "HEB 12:10",
+        "book": "HEB",
+        "new_concepts": [
+          "disciplined",
+          "disciplines",
+          "short"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2850
+      },
+      {
+        "rank": 102,
+        "vref": "MRK 7:4",
+        "book": "MRK",
+        "new_concepts": [
+          "couches",
+          "cups",
+          "dining",
+          "observe",
+          "pots",
+          "traditions",
+          "vessels"
+        ],
+        "new_concept_count": 7,
+        "cumulative_covered_words": 2857
+      },
+      {
+        "rank": 103,
+        "vref": "ACT 24:2",
+        "book": "ACT",
+        "new_concepts": [
+          "enjoy",
+          "foresight",
+          "reforms",
+          "summoned",
+          "tertullus"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2862
+      },
+      {
+        "rank": 104,
+        "vref": "ACT 2:17",
+        "book": "ACT",
+        "new_concepts": [
+          "declares",
+          "dream",
+          "dreams",
+          "pour",
+          "visions"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2867
+      },
+      {
+        "rank": 105,
+        "vref": "ROM 13:13",
+        "book": "ROM",
+        "new_concepts": [
+          "daytime",
+          "jealousy",
+          "orgies",
+          "quarreling",
+          "sensuality"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2872
+      },
+      {
+        "rank": 106,
+        "vref": "ACT 19:19",
+        "book": "ACT",
+        "new_concepts": [
+          "arts",
+          "books",
+          "burned",
+          "magic",
+          "practiced"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2877
+      },
+      {
+        "rank": 107,
+        "vref": "MRK 4:5",
+        "book": "MRK",
+        "new_concepts": [
+          "depth",
+          "rocky",
+          "sprang"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2880
+      },
+      {
+        "rank": 108,
+        "vref": "HEB 9:10",
+        "book": "HEB",
+        "new_concepts": [
+          "deal",
+          "imposed",
+          "reformation",
+          "regulations",
+          "washings"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2885
+      },
+      {
+        "rank": 109,
+        "vref": "ACT 27:16",
+        "book": "ACT",
+        "new_concepts": [
+          "cauda",
+          "difficulty",
+          "lee",
+          "managed",
+          "secure"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2890
+      },
+      {
+        "rank": 110,
+        "vref": "ACT 15:5",
+        "book": "ACT",
+        "new_concepts": [
+          "believers",
+          "party"
+        ],
+        "new_concept_count": 2,
+        "cumulative_covered_words": 2892
+      },
+      {
+        "rank": 111,
+        "vref": "ACT 12:10",
+        "book": "ACT",
+        "new_concepts": [
+          "accord",
+          "iron",
+          "street"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2895
+      },
+      {
+        "rank": 112,
+        "vref": "ACT 20:13",
+        "book": "ACT",
+        "new_concepts": [
+          "aboard",
+          "arranged",
+          "assos",
+          "intending"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2899
+      },
+      {
+        "rank": 113,
+        "vref": "HEB 11:12",
+        "book": "HEB",
+        "new_concepts": [
+          "descendants",
+          "grains",
+          "innumerable",
+          "sand",
+          "seashore"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2904
+      },
+      {
+        "rank": 114,
+        "vref": "HEB 2:9",
+        "book": "HEB",
+        "new_concepts": [
+          "crowned",
+          "lower",
+          "namely",
+          "suffering"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2908
+      },
+      {
+        "rank": 115,
+        "vref": "ACT 18:3",
+        "book": "ACT",
+        "new_concepts": [
+          "tentmakers",
+          "trade",
+          "worked"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2911
+      },
+      {
+        "rank": 116,
+        "vref": "MRK 13:28",
+        "book": "MRK",
+        "new_concepts": [
+          "branch",
+          "learn",
+          "leaves",
+          "lesson"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2915
+      },
+      {
+        "rank": 117,
+        "vref": "ACT 20:4",
+        "book": "ACT",
+        "new_concepts": [
+          "asians",
+          "berean",
+          "pyrrhus",
+          "secundus",
+          "sopater",
+          "thessalonians",
+          "trophimus",
+          "tychicus"
+        ],
+        "new_concept_count": 8,
+        "cumulative_covered_words": 2923
+      },
+      {
+        "rank": 118,
+        "vref": "ACT 8:27",
+        "book": "ACT",
+        "new_concepts": [
+          "candace",
+          "ethiopian",
+          "ethiopians",
+          "eunuch",
+          "official"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2928
+      },
+      {
+        "rank": 119,
+        "vref": "HEB 5:12",
+        "book": "HEB",
+        "new_concepts": [
+          "basic",
+          "milk",
+          "oracles",
+          "principles",
+          "solid"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2933
+      },
+      {
+        "rank": 120,
+        "vref": "ACT 6:1",
+        "book": "ACT",
+        "new_concepts": [
+          "complaint",
+          "distribution",
+          "hebrews",
+          "hellenists",
+          "neglected"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2938
+      },
+      {
+        "rank": 121,
+        "vref": "HEB 3:14",
+        "book": "HEB",
+        "new_concepts": [
+          "confidence",
+          "firm",
+          "original"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2941
+      },
+      {
+        "rank": 122,
+        "vref": "ACT 7:19",
+        "book": "ACT",
+        "new_concepts": [
+          "dealt",
+          "expose",
+          "forced",
+          "race",
+          "shrewdly"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2946
+      },
+      {
+        "rank": 123,
+        "vref": "ACT 3:10",
+        "book": "ACT",
+        "new_concepts": [
+          "beautiful",
+          "wonder"
+        ],
+        "new_concept_count": 2,
+        "cumulative_covered_words": 2948
+      },
+      {
+        "rank": 124,
+        "vref": "HEB 7:16",
+        "book": "HEB",
+        "new_concepts": [
+          "basis",
+          "descent",
+          "indestructible",
+          "legal",
+          "requirement"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2953
+      },
+      {
+        "rank": 125,
+        "vref": "ACT 15:39",
+        "book": "ACT",
+        "new_concepts": [
+          "disagreement",
+          "mark",
+          "separated",
+          "sharp"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2957
+      },
+      {
+        "rank": 126,
+        "vref": "ROM 9:21",
+        "book": "ROM",
+        "new_concepts": [
+          "clay",
+          "dishonorable",
+          "honorable",
+          "lump",
+          "potter"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 2962
+      },
+      {
+        "rank": 127,
+        "vref": "ACT 3:11",
+        "book": "ACT",
+        "new_concepts": [
+          "astounded",
+          "clung",
+          "portico",
+          "utterly"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 2966
+      },
+      {
+        "rank": 128,
+        "vref": "HEB 3:13",
+        "book": "HEB",
+        "new_concepts": [
+          "deceitfulness",
+          "exhort",
+          "hardened"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2969
+      },
+      {
+        "rank": 129,
+        "vref": "ACT 20:27",
+        "book": "ACT",
+        "new_concepts": [
+          "counsel",
+          "declaring",
+          "shrink"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2972
+      },
+      {
+        "rank": 130,
+        "vref": "MRK 1:6",
+        "book": "MRK",
+        "new_concepts": [
+          "belt",
+          "honey",
+          "leather",
+          "locusts",
+          "waist",
+          "wore"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2978
+      },
+      {
+        "rank": 131,
+        "vref": "ACT 24:14",
+        "book": "ACT",
+        "new_concepts": [
+          "believing",
+          "confess",
+          "sect"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2981
+      },
+      {
+        "rank": 132,
+        "vref": "ACT 25:27",
+        "book": "ACT",
+        "new_concepts": [
+          "indicate",
+          "prisoner",
+          "unreasonable"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2984
+      },
+      {
+        "rank": 133,
+        "vref": "ACT 16:40",
+        "book": "ACT",
+        "new_concepts": [
+          "encouraged",
+          "lydia"
+        ],
+        "new_concept_count": 2,
+        "cumulative_covered_words": 2986
+      },
+      {
+        "rank": 134,
+        "vref": "ACT 18:25",
+        "book": "ACT",
+        "new_concepts": [
+          "accurately",
+          "fervent",
+          "instructed"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2989
+      },
+      {
+        "rank": 135,
+        "vref": "ACT 19:13",
+        "book": "ACT",
+        "new_concepts": [
+          "adjure",
+          "exorcists",
+          "invoke",
+          "itinerant",
+          "proclaims",
+          "undertook"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 2995
+      },
+      {
+        "rank": 136,
+        "vref": "HEB 7:23",
+        "book": "HEB",
+        "new_concepts": [
+          "continuing",
+          "office",
+          "prevented"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 2998
+      },
+      {
+        "rank": 137,
+        "vref": "ROM 13:6",
+        "book": "ROM",
+        "new_concepts": [
+          "attending",
+          "taxes"
+        ],
+        "new_concept_count": 2,
+        "cumulative_covered_words": 3000
+      },
+      {
+        "rank": 138,
+        "vref": "ACT 13:33",
+        "book": "ACT",
+        "new_concepts": [
+          "begotten",
+          "psalm",
+          "raising"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 3003
+      },
+      {
+        "rank": 139,
+        "vref": "ROM 1:30",
+        "book": "ROM",
+        "new_concepts": [
+          "boastful",
+          "haters",
+          "haughty",
+          "insolent",
+          "inventors",
+          "slanderers"
+        ],
+        "new_concept_count": 6,
+        "cumulative_covered_words": 3009
+      },
+      {
+        "rank": 140,
+        "vref": "ROM 16:4",
+        "book": "ROM",
+        "new_concepts": [
+          "churches",
+          "necks",
+          "risked"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 3012
+      },
+      {
+        "rank": 141,
+        "vref": "ACT 16:11",
+        "book": "ACT",
+        "new_concepts": [
+          "direct",
+          "neapolis",
+          "samothrace",
+          "troas"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 3016
+      },
+      {
+        "rank": 142,
+        "vref": "HEB 6:16",
+        "book": "HEB",
+        "new_concepts": [
+          "confirmation",
+          "disputes",
+          "final",
+          "swear"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 3020
+      },
+      {
+        "rank": 143,
+        "vref": "ACT 17:16",
+        "book": "ACT",
+        "new_concepts": [
+          "athens",
+          "provoked"
+        ],
+        "new_concept_count": 2,
+        "cumulative_covered_words": 3022
+      },
+      {
+        "rank": 144,
+        "vref": "MRK 3:5",
+        "book": "MRK",
+        "new_concepts": [
+          "anger",
+          "grieved",
+          "hardness"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 3025
+      },
+      {
+        "rank": 145,
+        "vref": "ACT 27:39",
+        "book": "ACT",
+        "new_concepts": [
+          "ashore",
+          "bay",
+          "planned",
+          "recognize"
+        ],
+        "new_concept_count": 4,
+        "cumulative_covered_words": 3029
+      },
+      {
+        "rank": 146,
+        "vref": "HEB 4:12",
+        "book": "HEB",
+        "new_concepts": [
+          "active",
+          "discerning",
+          "edged",
+          "intentions",
+          "joints",
+          "marrow",
+          "piercing",
+          "sharper"
+        ],
+        "new_concept_count": 8,
+        "cumulative_covered_words": 3037
+      },
+      {
+        "rank": 147,
+        "vref": "HEB 9:23",
+        "book": "HEB",
+        "new_concepts": [
+          "copies",
+          "purified",
+          "rites"
+        ],
+        "new_concept_count": 3,
+        "cumulative_covered_words": 3040
+      },
+      {
+        "rank": 148,
+        "vref": "ROM 16:17",
+        "book": "ROM",
+        "new_concepts": [
+          "avoid",
+          "create",
+          "divisions",
+          "doctrine",
+          "obstacles"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 3045
+      },
+      {
+        "rank": 149,
+        "vref": "ACT 20:9",
+        "book": "ACT",
+        "new_concepts": [
+          "eutychus",
+          "overcome",
+          "sank",
+          "story",
+          "window"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 3050
+      },
+      {
+        "rank": 150,
+        "vref": "ROM 16:18",
+        "book": "ROM",
+        "new_concepts": [
+          "appetites",
+          "flattery",
+          "naive",
+          "smooth",
+          "talk"
+        ],
+        "new_concept_count": 5,
+        "cumulative_covered_words": 3055
+      }
+    ]
+  }
+}

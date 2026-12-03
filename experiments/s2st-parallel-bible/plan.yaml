@@ -1,0 +1,16 @@
+schema_version: 1
+name: s2st-parallel-bible
+track: s2st
+question: "How effectively can verse-aligned parallel English->Target Bible Brain audio pairs train or evaluate direct Speech-to-Text and Speech-to-Speech translation?"
+decision: "Adopt parallel S2ST manifest pipeline and compare cascaded (ASR->MT->TTS) vs direct audio-LLM / speech-unit translation on unseen chapters."
+baseline_arm: cascaded-asr-mt-tts
+primary_metric: chrf
+data:
+  panel: panels/audio-triple-v1/panel.json
+  split_unit: chapter
+  require_non_drama: true
+  require_timestamps: true
+  english_anchor: ENGESVN1DA
+execution:
+  model: qwen-omni-or-seamlessm4t
+  seed: 42

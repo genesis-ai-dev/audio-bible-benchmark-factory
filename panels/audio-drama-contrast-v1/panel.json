@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "name": "audio-drama-contrast-v1",
+  "created_at": "2026-11-30T23:55:31.876592+00:00",
+  "eligible_paired_iso3": 621,
+  "seed": 20261130,
+  "pairs": [
+    {
+      "iso3": "clt",
+      "language": "Lautu Chin",
+      "bible_id": "CLTBSM",
+      "non_drama_fileset_id": "CLTBSMN1DA",
+      "non_drama_has_timestamps": false,
+      "drama_fileset_id": "CLTBSMN2DA",
+      "drama_has_timestamps": false,
+      "text_fileset_id": null,
+      "licensor": "Hosanna"
+    },
+    {
+      "iso3": "dna",
+      "language": "Upper Grand Valley Dani",
+      "bible_id": "DNALAI",
+      "non_drama_fileset_id": "DNALAIN1DA",
+      "non_drama_has_timestamps": true,
+      "drama_fileset_id": "DNALAIN2DA",
+      "drama_has_timestamps": false,
+      "text_fileset_id": null,
+      "licensor": "Hosanna"
+    },
+    {
+      "iso3": "eip",
+      "language": "Eipomek",
+      "bible_id": "EIPWBT",
+      "non_drama_fileset_id": "EIPWBTN1DA",
+      "non_drama_has_timestamps": false,
+      "drama_fileset_id": "EIPWBTN2DA",
+      "drama_has_timestamps": false,
+      "text_fileset_id": "EIPWBT",
+      "licensor": "Hosanna"
+    },
+    {
+      "iso3": "mlv",
+      "language": "Motlav",
+      "bible_id": "MLVWBT",
+      "non_drama_fileset_id": "MLVWBTN1DA",
+      "non_drama_has_timestamps": false,
+      "drama_fileset_id": "MLVWBTN2DA",
+      "drama_has_timestamps": false,
+      "text_fileset_id": null,
+      "licensor": "Hosanna"
+    },
+    {
+      "iso3": "mse",
+      "language": "Musey",
+      "bible_id": "MSEBSC",
+      "non_drama_fileset_id": "MSEBSCN1DA",
+      "non_drama_has_timestamps": false,
+      "drama_fileset_id": "MSEBSCN2DA",
+      "drama_has_timestamps": false,
+      "text_fileset_id": null,
+      "licensor": "Hosanna"
+    },
+    {
+      "iso3": "mxt",
+      "language": "Jamiltepec Mixtec",
+      "bible_id": "MXTTBL",
+      "non_drama_fileset_id": "MXTTBLN1DA",
+      "non_drama_has_timestamps": true,
+      "drama_fileset_id": "MXTTBLN2DA",
+      "drama_has_timestamps": false,
+      "text_fileset_id": "MXTTBL",
+      "licensor": "Hosanna"
+    },
+    {
+      "iso3": "sxw",
+      "language": "Saxwe Gbe",
+      "bible_id": "SXWWBT",
+      "non_drama_fileset_id": "SXWWBTN1DA",
+      "non_drama_has_timestamps": false,
+      "drama_fileset_id": "SXWWBTN2DA",
+      "drama_has_timestamps": false,
+      "text_fileset_id": null,
+      "licensor": "Hosanna"
+    },
+    {
+      "iso3": "xtd",
+      "language": "Diuxi-Tilantongo Mixtec",
+      "bible_id": "XTDTBL",
+      "non_drama_fileset_id": "XTDTBLN1DA",
+      "non_drama_has_timestamps": true,
+      "drama_fileset_id": "XTDTBLN2DA",
+      "drama_has_timestamps": false,
+      "text_fileset_id": "XTDTBL",
+      "licensor": "Hosanna"
+    }
+  ],
+  "panel_sha256": "6a4cf0865a292a49a0008e4e9de8e590871e4c8ff7187d5bc94529fa599738bd"
+}
