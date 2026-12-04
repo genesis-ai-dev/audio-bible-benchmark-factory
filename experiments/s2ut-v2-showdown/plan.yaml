@@ -1,0 +1,22 @@
+schema_version: 1
+name: s2ut-v2-showdown
+track: s2st
+question: "On held-out unseen languages adapted strictly on Luke (zero target orthography), does Direction 1 (Universal IPA + Qwen3-4B QLoRA + IMS-Toucan 24 kHz Voice Clone) or Direction 2 (SeamlessM4T-v2 NLLB + 10k xlsr2_1b_v2 Units + Studio CodeHiFiGAN) deliver higher MMS-1B-all chrF++, clearer voice quality, and sharper frozen-base contrastive OOV detection than Run 1's 51M Mimi S2UT baseline?"
+decision: "Adopt the winning v2 S2ST backbone for multi-language scaling across Bible Brain, Data Commons, and LangQuest CC0 if it beats Run 1 on both MMS chrF++ and human-audible voice naturalness while improving OOV AUROC."
+baseline_arm: run1_mimi_51m_s2ut
+primary_metric: chrf
+data:
+  panel: experiments/s2ut-oov-golden-path/panel_20plus4.json
+  split_unit: book
+  require_non_drama: true
+  require_timestamps: true
+  english_anchor: ENGESVN1DA
+  target_languages:
+    - btt
+    - abi
+execution:
+  model: d1-ipa-qwen3-toucan-vs-d2-seamless-m4t-v2
+  models:
+    - d1_universal_ipa_qwen3_4b_toucan
+    - d2_seamless_m4t_v2_codehifigan
+  seed: 42

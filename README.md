@@ -66,6 +66,23 @@ audiofactory dc-download xri/biafada-kriol-speech --prefix pairs/
 
 ---
 
+## LangQuest CC0 Oral Bible Translation Corpus (`lq-*`)
+
+The factory also integrates **LangQuest's CC0 oral Bible translation catalog** (read-only metadata via `POST /ops/api/read`, content-addressed 44.1 kHz studio WAV clips from Cloudflare R2 with SHA-256 verification — zero PII ever accessed):
+
+```bash
+# List CC0 oral Bible languages ranked by verse-marked clips & target recordings
+audiofactory lq-summary --limit 30
+
+# Export a verse-aligned CC0 audio manifest JSONL for a language (e.g. Santhali, Bhujel, Kuturmi)
+audiofactory lq-export --iso sat --books LUK,MRK,ACT,ROM,HEB
+
+# Download SHA-256 verified CC0 audio clips into AUDIO_FACTORY_DATA_DIR/langquest/raw/<iso>/
+audiofactory lq-download --iso sat --books LUK --limit 100
+```
+
+---
+
 ## Seven Ready-to-Run Experiment Tracks (`experiments/`)
 
 | Track | Directory | Focus |

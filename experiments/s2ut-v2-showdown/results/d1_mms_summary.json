@@ -1,0 +1,98 @@
+{
+  "btt": {
+    "language": "Bete-Bendi",
+    "n_verses": 97,
+    "run1_mimi_chrf": {
+      "mean": 19.24,
+      "ci_low": 18.27,
+      "ci_high": 20.23
+    },
+    "d1_ipa_qwen_toucan_chrf": {
+      "mean": 13.22,
+      "ci_low": 12.62,
+      "ci_high": 13.86
+    },
+    "d1_chrf_vs_gt_audio_asr": {
+      "mean": 14.54,
+      "ci_low": 13.84,
+      "ci_high": 15.32
+    },
+    "delta_chrf_d1_vs_run1": -6.02,
+    "d1_mean_cer": 0.7483,
+    "d1_oov_presence_auroc": 0.5325,
+    "d1_oov_presence_auroc_max_z": 0.5701,
+    "d1_oov_presence_auroc_leak": 0.5325,
+    "d1_poor_quality_auroc_max_z": 0.5161,
+    "d1_poor_quality_auroc_nll": 0.6431,
+    "discovered_ipa_neighbors": [
+      [
+        "any",
+        0.7746
+      ],
+      [
+        "ibo",
+        0.7304
+      ],
+      [
+        "lin",
+        0.6947
+      ],
+      [
+        "hau",
+        0.6771
+      ],
+      [
+        "kan",
+        0.6598
+      ]
+    ]
+  },
+  "abi": {
+    "language": "Abidji",
+    "n_verses": 99,
+    "run1_mimi_chrf": {
+      "mean": 13.47,
+      "ci_low": 12.93,
+      "ci_high": 14.05
+    },
+    "d1_ipa_qwen_toucan_chrf": {
+      "mean": 11.88,
+      "ci_low": 11.3,
+      "ci_high": 12.52
+    },
+    "d1_chrf_vs_gt_audio_asr": {
+      "mean": 13.02,
+      "ci_low": 12.37,
+      "ci_high": 13.65
+    },
+    "delta_chrf_d1_vs_run1": -1.59,
+    "d1_mean_cer": 0.8111,
+    "d1_oov_presence_auroc": 0.7232,
+    "d1_oov_presence_auroc_max_z": 0.6034,
+    "d1_oov_presence_auroc_leak": 0.7232,
+    "d1_poor_quality_auroc_max_z": 0.6,
+    "d1_poor_quality_auroc_nll": 0.5286,
+    "discovered_ipa_neighbors": [
+      [
+        "any",
+        0.6416
+      ],
+      [
+        "ibo",
+        0.6079
+      ],
+      [
+        "alp",
+        0.6074
+      ],
+      [
+        "agu",
+        0.5768
+      ],
+      [
+        "guj",
+        0.5731
+      ]
+    ]
+  }
+}

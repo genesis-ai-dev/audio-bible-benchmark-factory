@@ -96,6 +96,19 @@ class FactoryConfig:
             )
         return key
 
+    def require_langquest_read_token(self) -> str:
+        """Load LANGQUEST_READ_TOKEN (or CLAUDE_READ_TOKEN) strictly at execution time."""
+        key = (
+            os.environ.get("LANGQUEST_READ_TOKEN", "").strip()
+            or os.environ.get("CLAUDE_READ_TOKEN", "").strip()
+        )
+        if not key:
+            raise RuntimeError(
+                "LANGQUEST_READ_TOKEN (or CLAUDE_READ_TOKEN) is not set. "
+                "Export it in your shell or add it to .env (gitignored)."
+            )
+        return key
+
 
 def _discover_repo_root() -> Path:
     cwd = Path.cwd().resolve()

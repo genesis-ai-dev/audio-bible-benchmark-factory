@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -13,6 +14,12 @@ from audiofactory.catalog import DownloadableCatalog
 from audiofactory.client import BibleBrainClient
 from audiofactory.config import FactoryConfig
 from audiofactory.datacommons import DataCommonsClient, parse_dataset_ref
+from audiofactory.langquest import (
+    DEFAULT_R2_BUCKET,
+    DEFAULT_READ_URL,
+    LangQuestReadGateClient,
+    download_clips_batch,
+)
 from audiofactory.panels import (
     save_panel,
     select_drama_contrast_panel,
@@ -136,6 +143,24 @@ def build_parser() -> argparse.ArgumentParser:
     s_dcd.add_argument("--max-files", type=int, default=None, help="Cap number of files downloaded.")
     s_dcd.add_argument("--overwrite", action="store_true", help="Re-download files even when cached.")
     s_dcd.add_argument("--dry-run", action="store_true", help="List files and total size without downloading.")
+
+    # LangQuest CC0 oral Bible translation commands
+    s_lqs = sub.add_parser("lq-summary", help="List LangQuest CC0 oral Bible languages ranked by target recordings.")
+    s_lqs.add_argument("--limit", type=int, default=50)
+    s_lqs.add_argument("--json", action="store_true", dest="as_json")
+
+    s_lqe = sub.add_parser("lq-export", help="Export a verse-aligned CC0 audio manifest JSONL for a LangQuest language.")
+    s_lqe.add_argument("--iso", type=str, required=True, help="Language code (ISO 639-3 or Glottocode, e.g. khj, sat).")
+    s_lqe.add_argument("--books", type=str, default=None, help="Optional comma-separated USFM books (e.g. LUK,MRK,ACT,ROM,HEB).")
+    s_lqe.add_argument("--max-events", type=int, default=15000)
+    s_lqe.add_argument("--out", type=str, default=None, help="Output JSONL path (default: data/langquest/manifests/<iso>.jsonl).")
+
+    s_lqd = sub.add_parser("lq-download", help="Download CC0 audio clips for a LangQuest language from R2 with SHA-256 checks.")
+    s_lqd.add_argument("--iso", type=str, required=True)
+    s_lqd.add_argument("--books", type=str, default=None)
+    s_lqd.add_argument("--limit", type=int, default=100, help="Max clips to download (0 = all).")
+    s_lqd.add_argument("--workers", type=int, default=4)
+    s_lqd.add_argument("--overwrite", action="store_true")
 
     return p
 
@@ -360,6 +385,84 @@ def main(argv: Sequence[str] | None = None) -> int:
                 },
                 indent=2,
                 ensure_ascii=False,
+            )
+        )
+        return 0
+
+    if args.command == "lq-summary":
+        lq = LangQuestReadGateClient(
+            cfg.require_langquest_read_token(),
+            read_url=os.environ.get("LANGQUEST_READ_URL", DEFAULT_READ_URL),
+        )
+        rows = lq.list_languages_summary(limit=args.limit)
+        if args.as_json:
+            print(json.dumps(rows, indent=2, ensure_ascii=False))
+        else:
+            print(f"{'CODE':<12} {'PROJS':>5} {'RECORDINGS':>11} {'VERSE_MARKS':>11} {'BOOKS':>5}  NAME")
+            for r in rows:
+                print(
+                    f"{r.get('code', '')!s:<12} {int(r.get('n_projects') or 0):>5} "
+                    f"{int(r.get('n_target_recordings') or 0):>11} {int(r.get('n_verse_marks') or 0):>11} "
+                    f"{int(r.get('n_marked_books') or 0):>5}  {r.get('name', '')}"
+                )
+        return 0
+
+    if args.command == "lq-export":
+        lq = LangQuestReadGateClient(
+            cfg.require_langquest_read_token(),
+            read_url=os.environ.get("LANGQUEST_READ_URL", DEFAULT_READ_URL),
+        )
+        books = {b.strip().upper() for b in args.books.split(",") if b.strip()} if args.books else None
+        clips = lq.fetch_language_clips(args.iso, books=books, max_events=args.max_events)
+        out_path = Path(args.out) if args.out else (cfg.data_dir / "langquest" / "manifests" / f"{args.iso.lower()}.jsonl")
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        with out_path.open("w", encoding="utf-8") as f:
+            for c in clips:
+                f.write(json.dumps(c.to_dict(), ensure_ascii=False) + "\n")
+        total_min = sum(c.duration_ms for c in clips) / 60000.0
+        n_vref = sum(1 for c in clips if c.vref)
+        books_found = sorted({c.book for c in clips if c.book})
+        print(
+            json.dumps(
+                {
+                    "language_code": args.iso,
+                    "manifest": str(out_path),
+                    "total_clips": len(clips),
+                    "verse_labeled_clips": n_vref,
+                    "total_minutes": round(total_min, 2),
+                    "books": books_found,
+                    "license": "CC0-1.0",
+                },
+                indent=2,
+            )
+        )
+        return 0
+
+    if args.command == "lq-download":
+        lq = LangQuestReadGateClient(
+            cfg.require_langquest_read_token(),
+            read_url=os.environ.get("LANGQUEST_READ_URL", DEFAULT_READ_URL),
+        )
+        books = {b.strip().upper() for b in args.books.split(",") if b.strip()} if args.books else None
+        clips = lq.fetch_language_clips(args.iso, books=books)
+        if args.limit > 0:
+            clips = clips[: args.limit]
+        dest_dir = cfg.data_dir / "langquest" / "raw" / args.iso.lower()
+        bucket = os.environ.get("LANGQUEST_R2_BUCKET", DEFAULT_R2_BUCKET)
+        acct = os.environ.get("LANGQUEST_CF_ACCOUNT_ID") or None
+        downloaded = download_clips_batch(
+            clips, dest_dir, bucket=bucket, account_id=acct, workers=args.workers, overwrite=args.overwrite
+        )
+        print(
+            json.dumps(
+                {
+                    "language_code": args.iso,
+                    "dest_dir": str(dest_dir),
+                    "clips_downloaded": len(downloaded),
+                    "total_minutes": round(sum(c["duration_ms"] for c in downloaded) / 60000.0, 2),
+                    "license": "CC0-1.0",
+                },
+                indent=2,
             )
         )
         return 0

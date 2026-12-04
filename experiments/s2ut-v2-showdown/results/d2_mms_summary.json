@@ -1,0 +1,82 @@
+{
+  "abi": {
+    "language": "Abidji",
+    "n_verses": 99,
+    "d2_seamless_chrf": {
+      "mean": 9.86,
+      "ci_low": 9.31,
+      "ci_high": 10.48
+    },
+    "d2_chrf_vs_gt_audio_asr": {
+      "mean": 10.87,
+      "ci_low": 10.18,
+      "ci_high": 11.62
+    },
+    "delta_chrf_d2_vs_run1": -3.61,
+    "d2_mean_cer": 0.781,
+    "d2_oov_presence_auroc": 0.6158,
+    "d2_poor_quality_auroc_nll": 0.6286,
+    "discovered_unit_neighbors": [
+      [
+        "any",
+        0.5168
+      ],
+      [
+        "alp",
+        0.3365
+      ],
+      [
+        "rap",
+        0.3115
+      ],
+      [
+        "kik",
+        0.2994
+      ],
+      [
+        "ame",
+        0.2804
+      ]
+    ]
+  },
+  "btt": {
+    "language": "Bete-Bendi",
+    "n_verses": 97,
+    "d2_seamless_chrf": {
+      "mean": 12.81,
+      "ci_low": 12.06,
+      "ci_high": 13.55
+    },
+    "d2_chrf_vs_gt_audio_asr": {
+      "mean": 13.91,
+      "ci_low": 13.09,
+      "ci_high": 14.74
+    },
+    "delta_chrf_d2_vs_run1": -6.43,
+    "d2_mean_cer": 0.7323,
+    "d2_oov_presence_auroc": 0.6094,
+    "d2_poor_quality_auroc_nll": 0.5386,
+    "discovered_unit_neighbors": [
+      [
+        "hau",
+        0.5879
+      ],
+      [
+        "yor",
+        0.5426
+      ],
+      [
+        "pan",
+        0.4681
+      ],
+      [
+        "lin",
+        0.4665
+      ],
+      [
+        "ibo",
+        0.4513
+      ]
+    ]
+  }
+}
