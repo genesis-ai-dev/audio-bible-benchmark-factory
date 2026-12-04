@@ -17,6 +17,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -167,38 +168,59 @@ class LangQuestReadGateClient:
         *,
         read_url: str = DEFAULT_READ_URL,
         timeout_s: float = 30.0,
+        min_interval_s: float = 1.05,
+        max_retries: int = 4,
     ) -> None:
         self._token = read_token.strip()
         if not self._token:
             raise ValueError("LangQuest read token must be non-empty.")
         self.read_url = read_url.rstrip("/")
         self.timeout_s = timeout_s
+        self.min_interval_s = max(0.0, float(min_interval_s))
+        self.max_retries = max(0, int(max_retries))
+        self._last_req_ts = 0.0
 
     def _scrub(self, msg: str) -> str:
         return redact_secrets(msg.replace(self._token, "REDACTED_LANGQUEST_TOKEN"))
 
     def query(self, sql: str, params: list[Any] | None = None) -> list[dict[str, Any]]:
-        """Execute a single read-only SQL SELECT/WITH statement and return list of row dicts."""
+        """Execute a single read-only SQL SELECT/WITH statement with 429 rate-limit backoff."""
         body = json.dumps({"sql": sql, "params": params or []}).encode("utf-8")
-        req = urllib.request.Request(
-            self.read_url,
-            data=body,
-            method="POST",
-            headers={
-                "Authorization": f"Bearer {self._token}",
-                "Content-Type": "application/json",
-                "User-Agent": "audio-bible-benchmark-factory/0.1",
-            },
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
-                payload = json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")[:400]
-            raise RuntimeError(self._scrub(f"LangQuest read gate HTTP {exc.code}: {detail}")) from None
-        except urllib.error.URLError as exc:
-            raise RuntimeError(self._scrub(f"LangQuest read gate network error: {exc}")) from None
+        payload: dict[str, Any] | None = None
+        for attempt in range(self.max_retries + 1):
+            wait_s = self.min_interval_s - (time.monotonic() - self._last_req_ts)
+            if wait_s > 0:
+                time.sleep(wait_s)
+            req = urllib.request.Request(
+                self.read_url,
+                data=body,
+                method="POST",
+                headers={
+                    "Authorization": f"Bearer {self._token}",
+                    "Content-Type": "application/json",
+                    "User-Agent": "audio-bible-benchmark-factory/0.1",
+                },
+            )
+            self._last_req_ts = time.monotonic()
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
+                    payload = json.loads(resp.read().decode("utf-8"))
+                break
+            except urllib.error.HTTPError as exc:
+                detail = exc.read().decode("utf-8", errors="replace")[:400]
+                if exc.code == 429 and attempt < self.max_retries:
+                    retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                    sleep_s = float(retry_after) if (retry_after and retry_after.isdigit()) else min(65.0, 15.0 * (attempt + 1))
+                    time.sleep(sleep_s)
+                    continue
+                raise RuntimeError(self._scrub(f"LangQuest read gate HTTP {exc.code}: {detail}")) from None
+            except urllib.error.URLError as exc:
+                if attempt < self.max_retries:
+                    time.sleep(2.0 * (attempt + 1))
+                    continue
+                raise RuntimeError(self._scrub(f"LangQuest read gate network error: {exc}")) from None
 
+        assert payload is not None
         if "error" in payload:
             raise RuntimeError(self._scrub(f"LangQuest SQL error: {payload['error']}"))
         cols = payload.get("columns", [])
