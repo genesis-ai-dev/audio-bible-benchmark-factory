@@ -1,0 +1,25 @@
+schema_version: 1
+name: s2ut-v3-scale87
+track: s2st
+question: "Scaling from 20 to 87 training languages (79 Bible Brain + 8 LangQuest CC0 = 284k verses, 896 hrs) and compressing 10k xlsr2_1b_v2 units into 4,096 lossless Speech-BPE syllable tokens (K=1024 acoustic medoids + 3072 BPE merges, zero verse truncation), how much do intelligibility (MMS-1B-all chrF++), voice quality (CodeHiFiGAN), and frozen-base contrastive OOV AUROC jump across all 4 unseen held-out languages (abi, asm, btt, pap)?"
+decision: "Adopt the winning 87-language Speech-BPE + CodeHiFiGAN architecture (Arm 1 NLLB-200 Encoder-Decoder vs Arm 2 Qwen3-4B LoRA) as the production backbone for full Bible Brain + LangQuest CC0 scaling and Golden Path elicitation."
+baseline_arm: run2_20lang_d1_d2
+primary_metric: chrf
+data:
+  panel: catalog/panel_80plus4.json
+  langquest_cc0: true
+  split_unit: book
+  require_non_drama: true
+  require_timestamps: true
+  english_anchor: ENGESVN1DA
+  heldout_languages:
+    - abi
+    - asm
+    - btt
+    - pap
+execution:
+  model: v3-scale87-speech-bpe-codehifigan
+  arms:
+    - v3_arm1_nllb_speech_bpe_87lang
+    - v3_arm2_qwen3_4b_speech_bpe_87lang
+  seed: 42
