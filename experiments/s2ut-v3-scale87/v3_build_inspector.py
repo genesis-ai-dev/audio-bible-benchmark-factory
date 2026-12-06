@@ -41,6 +41,7 @@ def main() -> int:
 
     a1_sum = json.loads((args.v3_dir / "arm1_nllb_summary.json").read_text()) if (args.v3_dir / "arm1_nllb_summary.json").is_file() else {}
     a2_sum = json.loads((args.v3_dir / "arm2_qwen_summary.json").read_text()) if (args.v3_dir / "arm2_qwen_summary.json").is_file() else {}
+    a3_sum = json.loads((args.v3_dir / "arm3_audio_icl_summary.json").read_text()) if (args.v3_dir / "arm3_audio_icl_summary.json").is_file() else {}
 
     cards: list[dict[str, Any]] = []
     for iso in ["btt", "abi", "asm", "pap"]:
@@ -56,11 +57,15 @@ def main() -> int:
         a2_by = {}
         if (args.v3_dir / "arm2_qwen" / f"arm2_eval_{iso}.json").is_file():
             a2_by = {r["vref"]: r for r in json.loads((args.v3_dir / "arm2_qwen" / f"arm2_eval_{iso}.json").read_text())["verses"]}
+        a3_by = {}
+        if (args.v3_dir / "arm3_audio_icl" / f"arm3_eval_{iso}.json").is_file():
+            a3_by = {r["vref"]: r for r in json.loads((args.v3_dir / "arm3_audio_icl" / f"arm3_eval_{iso}.json").read_text())["luke_lora_icl"]}
 
         for r in r1_show:
             vr = r["vref"]
             r_a1 = a1_by.get(vr, {})
             r_a2 = a2_by.get(vr, {})
+            r_a3 = a3_by.get(vr, {})
             cards.append({
                 "iso3": iso,
                 "vref": vr,
@@ -74,15 +79,18 @@ def main() -> int:
                 "a2_chrf": r_a2.get("chrf_vs_gold"),
                 "a2_mms": r_a2.get("mms_text", ""),
                 "a2_spans": r_a2.get("flagged_spans", []),
+                "a3_chrf": r_a3.get("chrf_vs_gold"),
+                "a3_mms": r_a3.get("mms_text", ""),
                 "tracks": {
                     "gt": encode_wav(r.get("saved_gt_wav")),
                     "run1": encode_wav(r.get("saved_gen_wav")),
                     "arm1": encode_wav(r_a1.get("wav")),
                     "arm2": encode_wav(r_a2.get("wav")),
+                    "arm3": encode_wav(r_a3.get("wav")),
                 },
             })
 
-    payload = json.dumps({"arm1": a1_sum, "arm2": a2_sum, "cards": cards}, ensure_ascii=False)
+    payload = json.dumps({"arm1": a1_sum, "arm2": a2_sum, "arm3": a3_sum, "cards": cards}, ensure_ascii=False)
     html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"/><title>S2ST v3 — 87-Language Speech-BPE Showdown</title>
 <style>
@@ -103,13 +111,14 @@ def main() -> int:
 const D={payload};
 const sc=document.getElementById('scores');
 for(const iso of ['btt','abi','asm','pap']){{
-  const a1=D.arm1.per_language?.[iso], a2=D.arm2.per_language?.[iso];
-  if(!a1&&!a2) continue;
+  const a1=D.arm1.per_language?.[iso], a2=D.arm2.per_language?.[iso], a3=D.arm3?.per_language?.[iso];
+  if(!a1&&!a2&&!a3) continue;
   const d=document.createElement('div'); d.className='card';
   d.innerHTML=`<h3 style="margin:0 0 8px">${{iso.toUpperCase()}}</h3><table><thead><tr><th>Arm</th><th>chrF++ (gold)</th><th>chrF++ (GT audio)</th><th>OOV AUROC</th></tr></thead><tbody>
-    <tr><td>Run 1 (20-lang Mimi)</td><td>${{a1?.run1_mimi_chrf??a2?.run1_mimi_chrf??'—'}}</td><td>—</td><td>~0.54</td></tr>
+    <tr><td>Run 1 (20-lang Mimi)</td><td>${{a1?.run1_mimi_chrf??a2?.run1_mimi_chrf??a3?.run1_mimi_chrf??'—'}}</td><td>—</td><td>~0.54</td></tr>
     ${{a1?`<tr><td><b>v3 Arm 1 (87L NLLB+BPE)</b></td><td><b>${{a1.chrf_vs_gold.mean}}</b></td><td>${{a1.chrf_vs_gt_audio.mean}}</td><td>${{Math.max(a1.oov_auroc_leak,a1.oov_auroc_max_z).toFixed(3)}}</td></tr>`:''}}
     ${{a2?`<tr><td><b>v3 Arm 2 (87L Qwen3+BPE)</b></td><td><b>${{a2.chrf_vs_gold.mean}}</b></td><td>${{a2.chrf_vs_gt_audio.mean}}</td><td>${{Math.max(a2.oov_auroc_leak,a2.oov_auroc_max_z).toFixed(3)}}</td></tr>`:''}}
+    ${{a3?`<tr><td><b>v3 Arm 3 (87L Audio-ICL)</b></td><td><b>${{a3.regimeB_luke_lora_icl_chrf_gold.mean}}</b></td><td>${{a3.regimeB_luke_lora_icl_chrf_gt_audio.mean}}</td><td>${{a3.oov_auroc_leak.toFixed(3)}}</td></tr>`:''}}
   </tbody></table>`;
   sc.appendChild(d);
 }}
@@ -122,6 +131,7 @@ for(const c of D.cards){{
     ${{mk('Run 1 (20L Mimi)',c.tracks.run1,c.run1_chrf,c.run1_mms)}}
     ${{mk('v3 Arm 1 (87L NLLB+BPE+CodeHiFiGAN)',c.tracks.arm1,c.a1_chrf,c.a1_mms)}}
     ${{mk('v3 Arm 2 (87L Qwen3-4B+BPE+CodeHiFiGAN)',c.tracks.arm2,c.a2_chrf,c.a2_mms)}}
+    ${{mk('v3 Arm 3 (87L Audio-ICL+BPE+CodeHiFiGAN)',c.tracks.arm3,c.a3_chrf,c.a3_mms)}}
   </div>`;
   vs.appendChild(d);
 }}
