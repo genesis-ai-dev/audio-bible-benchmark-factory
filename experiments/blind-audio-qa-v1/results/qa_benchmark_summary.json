@@ -1,0 +1,528 @@
+{
+  "benchmark": "open_8gate_blind_audio_bible_qa_v1",
+  "elapsed_s": 233.9,
+  "gauntlet": {
+    "languages": [
+      "btt",
+      "abi",
+      "asm",
+      "pap"
+    ],
+    "n_clean": 100,
+    "clean_human_pass_rate": 0.45,
+    "clean_human_warn_rate": 0.16,
+    "clean_human_fail_rate": 0.39,
+    "corruptions": [
+      {
+        "kind": "C1_omit_half",
+        "primary_gate": "A01_vad_pacing_and_duration",
+        "primary_auroc": 0.8249,
+        "battery_auroc": 0.7002,
+        "detect_rate_fail_or_warn": 0.93,
+        "notes": "55% verse truncation (missing second half)"
+      },
+      {
+        "kind": "C2_verse_swap",
+        "primary_gate": "A06_blind_indirect_triangulation",
+        "primary_auroc": 0.5637,
+        "battery_auroc": 0.5648,
+        "detect_rate_fail_or_warn": 0.67,
+        "notes": "Wrong verse from SAME narrator (same voice/room, wrong meaning)"
+      },
+      {
+        "kind": "C3_foreign_splice",
+        "primary_gate": "A05_phonotactic_nativeness_and_foreign_leak",
+        "primary_auroc": 0.682,
+        "battery_auroc": 0.5342,
+        "detect_rate_fail_or_warn": 0.64,
+        "notes": "1.6s foreign-language word splice mid-verse (FCBH failure mode)"
+      },
+      {
+        "kind": "C4_speaker_swap",
+        "primary_gate": "A03_narrator_voice_identity",
+        "primary_auroc": 0.8014,
+        "battery_auroc": 0.7707,
+        "detect_rate_fail_or_warn": 0.98,
+        "notes": "Different Bible narrator voice (Brad 'not one of us' failure mode)"
+      },
+      {
+        "kind": "C5_room_reverb_noise",
+        "primary_gate": "A04_acoustic_room_and_prosody_lock",
+        "primary_auroc": 1.0,
+        "battery_auroc": 0.8162,
+        "detect_rate_fail_or_warn": 1.0,
+        "notes": "Synthetic reverb + studio hiss / room mismatch"
+      },
+      {
+        "kind": "C6_stutter_loop",
+        "primary_gate": "A02_studio_signal_and_artifacts",
+        "primary_auroc": 0.8631,
+        "battery_auroc": 0.7122,
+        "detect_rate_fail_or_warn": 0.87,
+        "notes": "0.65s phrase repeated 3x (neural codec/TTS stutter loop)"
+      },
+      {
+        "kind": "C7_monotone_robot",
+        "primary_gate": "A04_acoustic_room_and_prosody_lock",
+        "primary_auroc": 1.0,
+        "battery_auroc": 0.7799,
+        "detect_rate_fail_or_warn": 1.0,
+        "notes": "Robotic flat F0 + metallic vocoder buzz"
+      },
+      {
+        "kind": "C8_clipping_gain",
+        "primary_gate": "A02_studio_signal_and_artifacts",
+        "primary_auroc": 1.0,
+        "battery_auroc": 0.9447,
+        "detect_rate_fail_or_warn": 1.0,
+        "notes": "+14 dB hard clipping & loudness spike"
+      }
+    ]
+  },
+  "tracks": [
+    {
+      "track": "Human_Studio_GT",
+      "language": "btt",
+      "n_verses": 25,
+      "pass_rate": 0.6,
+      "fail_rate": 0.2,
+      "mean_gates_passed": 6.52,
+      "mean_narrator_sim": 0.8501,
+      "mean_nativeness_z": 0.1,
+      "mean_iso_spearman": 0.0402,
+      "mean_lufs": -15.56
+    },
+    {
+      "track": "v3_Arm1_NLLB_BPE",
+      "language": "btt",
+      "n_verses": 25,
+      "pass_rate": 0.0,
+      "fail_rate": 1.0,
+      "mean_gates_passed": 4.12,
+      "mean_narrator_sim": 0.6948,
+      "mean_nativeness_z": 0.76,
+      "mean_iso_spearman": 0.0471,
+      "mean_lufs": -17.07
+    },
+    {
+      "track": "v3_Arm2_Qwen3_BPE",
+      "language": "btt",
+      "n_verses": 25,
+      "pass_rate": 0.0,
+      "fail_rate": 1.0,
+      "mean_gates_passed": 3.92,
+      "mean_narrator_sim": 0.7042,
+      "mean_nativeness_z": 0.95,
+      "mean_iso_spearman": 0.0113,
+      "mean_lufs": -17.42
+    },
+    {
+      "track": "v4_F5TTS_NarratorClone",
+      "language": "btt",
+      "n_verses": 12,
+      "pass_rate": 0.0,
+      "fail_rate": 0.75,
+      "mean_gates_passed": 5.5,
+      "mean_narrator_sim": 0.8907,
+      "mean_nativeness_z": -0.1,
+      "mean_iso_spearman": 0.1495,
+      "mean_lufs": -15.96
+    },
+    {
+      "track": "Human_Studio_GT",
+      "language": "abi",
+      "n_verses": 25,
+      "pass_rate": 0.64,
+      "fail_rate": 0.12,
+      "mean_gates_passed": 6.6,
+      "mean_narrator_sim": 0.8946,
+      "mean_nativeness_z": 0.34,
+      "mean_iso_spearman": 0.0566,
+      "mean_lufs": -16.46
+    },
+    {
+      "track": "v3_Arm1_NLLB_BPE",
+      "language": "abi",
+      "n_verses": 25,
+      "pass_rate": 0.0,
+      "fail_rate": 1.0,
+      "mean_gates_passed": 4.2,
+      "mean_narrator_sim": 0.7422,
+      "mean_nativeness_z": 0.17,
+      "mean_iso_spearman": 0.0526,
+      "mean_lufs": -17.35
+    },
+    {
+      "track": "v3_Arm2_Qwen3_BPE",
+      "language": "abi",
+      "n_verses": 25,
+      "pass_rate": 0.0,
+      "fail_rate": 1.0,
+      "mean_gates_passed": 3.92,
+      "mean_narrator_sim": 0.7238,
+      "mean_nativeness_z": 0.19,
+      "mean_iso_spearman": 0.0483,
+      "mean_lufs": -17.58
+    },
+    {
+      "track": "Human_Studio_GT",
+      "language": "asm",
+      "n_verses": 25,
+      "pass_rate": 0.56,
+      "fail_rate": 0.24,
+      "mean_gates_passed": 6.28,
+      "mean_narrator_sim": 0.902,
+      "mean_nativeness_z": 0.18,
+      "mean_iso_spearman": 0.2334,
+      "mean_lufs": -18.64
+    },
+    {
+      "track": "v3_Arm1_NLLB_BPE",
+      "language": "asm",
+      "n_verses": 25,
+      "pass_rate": 0.0,
+      "fail_rate": 1.0,
+      "mean_gates_passed": 3.08,
+      "mean_narrator_sim": 0.6019,
+      "mean_nativeness_z": 1.44,
+      "mean_iso_spearman": 0.1544,
+      "mean_lufs": -19.07
+    },
+    {
+      "track": "v3_Arm2_Qwen3_BPE",
+      "language": "asm",
+      "n_verses": 25,
+      "pass_rate": 0.0,
+      "fail_rate": 1.0,
+      "mean_gates_passed": 2.96,
+      "mean_narrator_sim": 0.5997,
+      "mean_nativeness_z": 1.4,
+      "mean_iso_spearman": 0.0578,
+      "mean_lufs": -19.11
+    },
+    {
+      "track": "Human_Studio_GT",
+      "language": "pap",
+      "n_verses": 25,
+      "pass_rate": 0.0,
+      "fail_rate": 1.0,
+      "mean_gates_passed": 3.32,
+      "mean_narrator_sim": 0.6874,
+      "mean_nativeness_z": 2.55,
+      "mean_iso_spearman": -0.0259,
+      "mean_lufs": -16.18
+    },
+    {
+      "track": "v3_Arm1_NLLB_BPE",
+      "language": "pap",
+      "n_verses": 25,
+      "pass_rate": 0.0,
+      "fail_rate": 1.0,
+      "mean_gates_passed": 2.12,
+      "mean_narrator_sim": 0.6794,
+      "mean_nativeness_z": 4.44,
+      "mean_iso_spearman": -0.0231,
+      "mean_lufs": -20.06
+    },
+    {
+      "track": "v3_Arm2_Qwen3_BPE",
+      "language": "pap",
+      "n_verses": 25,
+      "pass_rate": 0.0,
+      "fail_rate": 1.0,
+      "mean_gates_passed": 2.0,
+      "mean_narrator_sim": 0.6738,
+      "mean_nativeness_z": 4.43,
+      "mean_iso_spearman": 0.0202,
+      "mean_lufs": -20.13
+    },
+    {
+      "track": "v4_F5TTS_NarratorClone",
+      "language": "pap",
+      "n_verses": 12,
+      "pass_rate": 0.0,
+      "fail_rate": 1.0,
+      "mean_gates_passed": 2.58,
+      "mean_narrator_sim": 0.7991,
+      "mean_nativeness_z": 3.38,
+      "mean_iso_spearman": 0.0363,
+      "mean_lufs": -14.32
+    }
+  ],
+  "passages_a08": [
+    {
+      "track": "Human_Studio_GT",
+      "language": "btt",
+      "gate": "A08_passage_macro_drift",
+      "verdict": "PASS",
+      "model": "deterministic:ChapterMacroDrift+Heaps3gram",
+      "metrics": {
+        "n_verses": 25,
+        "verse_fail_rate": 0.2,
+        "chapter_lufs_std": 1.19,
+        "narrator_sim_slope": 0.00161,
+        "mean_iso_spearman": 0.0402,
+        "mean_nativeness_z": 0.1,
+        "acoustic_3gram_ttr": 0.6998
+      },
+      "findings": [],
+      "flagged_spans": []
+    },
+    {
+      "track": "v3_Arm1_NLLB_BPE",
+      "language": "btt",
+      "gate": "A08_passage_macro_drift",
+      "verdict": "WARN",
+      "model": "deterministic:ChapterMacroDrift+Heaps3gram",
+      "metrics": {
+        "n_verses": 25,
+        "verse_fail_rate": 1.0,
+        "chapter_lufs_std": 0.72,
+        "narrator_sim_slope": -0.00061,
+        "mean_iso_spearman": 0.0471,
+        "mean_nativeness_z": 0.76,
+        "acoustic_3gram_ttr": 0.5129
+      },
+      "findings": [
+        "High verse-level failure rate across passage (100.0%)"
+      ],
+      "flagged_spans": []
+    },
+    {
+      "track": "v3_Arm2_Qwen3_BPE",
+      "language": "btt",
+      "gate": "A08_passage_macro_drift",
+      "verdict": "WARN",
+      "model": "deterministic:ChapterMacroDrift+Heaps3gram",
+      "metrics": {
+        "n_verses": 25,
+        "verse_fail_rate": 1.0,
+        "chapter_lufs_std": 0.55,
+        "narrator_sim_slope": -0.00025,
+        "mean_iso_spearman": 0.0113,
+        "mean_nativeness_z": 0.95,
+        "acoustic_3gram_ttr": 0.456
+      },
+      "findings": [
+        "High verse-level failure rate across passage (100.0%)"
+      ],
+      "flagged_spans": []
+    },
+    {
+      "track": "v4_F5TTS_NarratorClone",
+      "language": "btt",
+      "gate": "A08_passage_macro_drift",
+      "verdict": "WARN",
+      "model": "deterministic:ChapterMacroDrift+Heaps3gram",
+      "metrics": {
+        "n_verses": 12,
+        "verse_fail_rate": 0.75,
+        "chapter_lufs_std": 0.42,
+        "narrator_sim_slope": 0.00019,
+        "mean_iso_spearman": 0.1495,
+        "mean_nativeness_z": -0.1,
+        "acoustic_3gram_ttr": 0.6861
+      },
+      "findings": [
+        "High verse-level failure rate across passage (75.0%)"
+      ],
+      "flagged_spans": []
+    },
+    {
+      "track": "Human_Studio_GT",
+      "language": "abi",
+      "gate": "A08_passage_macro_drift",
+      "verdict": "PASS",
+      "model": "deterministic:ChapterMacroDrift+Heaps3gram",
+      "metrics": {
+        "n_verses": 25,
+        "verse_fail_rate": 0.12,
+        "chapter_lufs_std": 1.21,
+        "narrator_sim_slope": -0.00028,
+        "mean_iso_spearman": 0.0566,
+        "mean_nativeness_z": 0.34,
+        "acoustic_3gram_ttr": 0.6836
+      },
+      "findings": [],
+      "flagged_spans": []
+    },
+    {
+      "track": "v3_Arm1_NLLB_BPE",
+      "language": "abi",
+      "gate": "A08_passage_macro_drift",
+      "verdict": "WARN",
+      "model": "deterministic:ChapterMacroDrift+Heaps3gram",
+      "metrics": {
+        "n_verses": 25,
+        "verse_fail_rate": 1.0,
+        "chapter_lufs_std": 0.52,
+        "narrator_sim_slope": -0.00013,
+        "mean_iso_spearman": 0.0526,
+        "mean_nativeness_z": 0.17,
+        "acoustic_3gram_ttr": 0.5587
+      },
+      "findings": [
+        "High verse-level failure rate across passage (100.0%)"
+      ],
+      "flagged_spans": []
+    },
+    {
+      "track": "v3_Arm2_Qwen3_BPE",
+      "language": "abi",
+      "gate": "A08_passage_macro_drift",
+      "verdict": "WARN",
+      "model": "deterministic:ChapterMacroDrift+Heaps3gram",
+      "metrics": {
+        "n_verses": 25,
+        "verse_fail_rate": 1.0,
+        "chapter_lufs_std": 0.52,
+        "narrator_sim_slope": 0.00085,
+        "mean_iso_spearman": 0.0483,
+        "mean_nativeness_z": 0.19,
+        "acoustic_3gram_ttr": 0.4984
+      },
+      "findings": [
+        "High verse-level failure rate across passage (100.0%)"
+      ],
+      "flagged_spans": []
+    },
+    {
+      "track": "Human_Studio_GT",
+      "language": "asm",
+      "gate": "A08_passage_macro_drift",
+      "verdict": "PASS",
+      "model": "deterministic:ChapterMacroDrift+Heaps3gram",
+      "metrics": {
+        "n_verses": 25,
+        "verse_fail_rate": 0.24,
+        "chapter_lufs_std": 0.46,
+        "narrator_sim_slope": 0.00039,
+        "mean_iso_spearman": 0.2334,
+        "mean_nativeness_z": 0.18,
+        "acoustic_3gram_ttr": 0.7011
+      },
+      "findings": [],
+      "flagged_spans": []
+    },
+    {
+      "track": "v3_Arm1_NLLB_BPE",
+      "language": "asm",
+      "gate": "A08_passage_macro_drift",
+      "verdict": "WARN",
+      "model": "deterministic:ChapterMacroDrift+Heaps3gram",
+      "metrics": {
+        "n_verses": 25,
+        "verse_fail_rate": 1.0,
+        "chapter_lufs_std": 0.52,
+        "narrator_sim_slope": -0.00023,
+        "mean_iso_spearman": 0.1544,
+        "mean_nativeness_z": 1.44,
+        "acoustic_3gram_ttr": 0.583
+      },
+      "findings": [
+        "High verse-level failure rate across passage (100.0%)"
+      ],
+      "flagged_spans": []
+    },
+    {
+      "track": "v3_Arm2_Qwen3_BPE",
+      "language": "asm",
+      "gate": "A08_passage_macro_drift",
+      "verdict": "WARN",
+      "model": "deterministic:ChapterMacroDrift+Heaps3gram",
+      "metrics": {
+        "n_verses": 25,
+        "verse_fail_rate": 1.0,
+        "chapter_lufs_std": 0.56,
+        "narrator_sim_slope": 9e-05,
+        "mean_iso_spearman": 0.0578,
+        "mean_nativeness_z": 1.4,
+        "acoustic_3gram_ttr": 0.5692
+      },
+      "findings": [
+        "High verse-level failure rate across passage (100.0%)"
+      ],
+      "flagged_spans": []
+    },
+    {
+      "track": "Human_Studio_GT",
+      "language": "pap",
+      "gate": "A08_passage_macro_drift",
+      "verdict": "WARN",
+      "model": "deterministic:ChapterMacroDrift+Heaps3gram",
+      "metrics": {
+        "n_verses": 25,
+        "verse_fail_rate": 1.0,
+        "chapter_lufs_std": 0.4,
+        "narrator_sim_slope": 0.00129,
+        "mean_iso_spearman": -0.0259,
+        "mean_nativeness_z": 2.55,
+        "acoustic_3gram_ttr": 0.6775
+      },
+      "findings": [
+        "High verse-level failure rate across passage (100.0%)"
+      ],
+      "flagged_spans": []
+    },
+    {
+      "track": "v3_Arm1_NLLB_BPE",
+      "language": "pap",
+      "gate": "A08_passage_macro_drift",
+      "verdict": "WARN",
+      "model": "deterministic:ChapterMacroDrift+Heaps3gram",
+      "metrics": {
+        "n_verses": 25,
+        "verse_fail_rate": 1.0,
+        "chapter_lufs_std": 0.62,
+        "narrator_sim_slope": -0.00014,
+        "mean_iso_spearman": -0.0231,
+        "mean_nativeness_z": 4.44,
+        "acoustic_3gram_ttr": 0.3109
+      },
+      "findings": [
+        "High verse-level failure rate across passage (100.0%)"
+      ],
+      "flagged_spans": []
+    },
+    {
+      "track": "v3_Arm2_Qwen3_BPE",
+      "language": "pap",
+      "gate": "A08_passage_macro_drift",
+      "verdict": "WARN",
+      "model": "deterministic:ChapterMacroDrift+Heaps3gram",
+      "metrics": {
+        "n_verses": 25,
+        "verse_fail_rate": 1.0,
+        "chapter_lufs_std": 0.41,
+        "narrator_sim_slope": -0.00044,
+        "mean_iso_spearman": 0.0202,
+        "mean_nativeness_z": 4.43,
+        "acoustic_3gram_ttr": 0.3014
+      },
+      "findings": [
+        "High verse-level failure rate across passage (100.0%)"
+      ],
+      "flagged_spans": []
+    },
+    {
+      "track": "v4_F5TTS_NarratorClone",
+      "language": "pap",
+      "gate": "A08_passage_macro_drift",
+      "verdict": "WARN",
+      "model": "deterministic:ChapterMacroDrift+Heaps3gram",
+      "metrics": {
+        "n_verses": 12,
+        "verse_fail_rate": 1.0,
+        "chapter_lufs_std": 0.25,
+        "narrator_sim_slope": -0.00417,
+        "mean_iso_spearman": 0.0363,
+        "mean_nativeness_z": 3.38,
+        "acoustic_3gram_ttr": 0.917
+      },
+      "findings": [
+        "High verse-level failure rate across passage (100.0%)"
+      ],
+      "flagged_spans": []
+    }
+  ]
+}

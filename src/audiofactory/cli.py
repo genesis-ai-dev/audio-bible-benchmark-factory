@@ -14,6 +14,11 @@ from audiofactory.catalog import DownloadableCatalog
 from audiofactory.client import BibleBrainClient
 from audiofactory.config import FactoryConfig
 from audiofactory.datacommons import DataCommonsClient, parse_dataset_ref
+from audiofactory.davar import (
+    ingest_davar_archive,
+    load_davar_catalog,
+    summarize_davar_catalog,
+)
 from audiofactory.langquest import (
     DEFAULT_R2_BUCKET,
     DEFAULT_READ_URL,
@@ -161,6 +166,29 @@ def build_parser() -> argparse.ArgumentParser:
     s_lqd.add_argument("--limit", type=int, default=100, help="Max clips to download (0 = all).")
     s_lqd.add_argument("--workers", type=int, default=4)
     s_lqd.add_argument("--overwrite", action="store_true")
+
+    # Davar Audio Bibles local catalog & sanctioned archive ingestion
+    s_dvc = sub.add_parser("davar-catalog", help="Summarize or filter a local Davar Audio Bibles catalog JSON.")
+    s_dvc.add_argument("--catalog", type=str, default=None, help="Path to davar_catalog_seed.json or DBS index.json.")
+    s_dvc.add_argument("--iso", type=str, default=None)
+    s_dvc.add_argument("--scope", type=str, default=None, help="Filter scope (FB, OT, NT, NP, FA).")
+    s_dvc.add_argument("--partner", type=str, default=None, help="Filter partner code (e.g. TLF, WFW, BIB, BCS).")
+    s_dvc.add_argument("--limit", type=int, default=30)
+
+    s_dvi = sub.add_parser("davar-ingest", help="Unpack a locally downloaded Davar .zip or folder into chapter manifests.")
+    s_dvi.add_argument("source", type=str, help="Path to downloaded Davar .zip or extracted chapter folder.")
+    s_dvi.add_argument("--bible-id", type=str, default=None, help="Override Davar Bible ID (default: stem of source).")
+    s_dvi.add_argument("--out-dir", type=str, default=None, help="Destination root (default: data/davar/ingested).")
+
+    # Open 8-Gate Blind Audio Bible QA Battery
+    s_qa = sub.add_parser("qa-audit", help="Run the 8-Gate Blind Audio Bible QA Battery on a directory of WAV files.")
+    s_qa.add_argument("--ref-dir", type=str, required=True, help="Directory of clean reference narrator WAV clips (e.g. Luke).")
+    s_qa.add_argument("--cand-dir", type=str, required=True, help="Directory of candidate WAV clips to audit blindly.")
+    s_qa.add_argument("--language", type=str, default="und")
+    s_qa.add_argument("--track", type=str, default="candidate")
+    s_qa.add_argument("--out-json", type=str, default=None, help="Optional JSON report path.")
+    s_qa.add_argument("--out-html", type=str, default=None, help="Optional self-contained interactive HTML viewer path.")
+    s_qa.add_argument("--embed-audio", action="store_true", help="Embed base64 audio inside the HTML viewer.")
 
     return p
 
@@ -461,6 +489,100 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "clips_downloaded": len(downloaded),
                     "total_minutes": round(sum(c["duration_ms"] for c in downloaded) / 60000.0, 2),
                     "license": "CC0-1.0",
+                },
+                indent=2,
+            )
+        )
+        return 0
+
+    if args.command == "davar-catalog":
+        cat_path = Path(args.catalog) if args.catalog else (cfg.data_dir / "davar" / "davar_catalog_seed.json")
+        entries = load_davar_catalog(cat_path)
+        if args.iso:
+            entries = [e for e in entries if e.iso3 == args.iso.lower()]
+        if args.scope:
+            entries = [e for e in entries if e.scope.upper() == args.scope.upper()]
+        if args.partner:
+            entries = [e for e in entries if args.partner.upper() in e.partner.upper()]
+        print(
+            json.dumps(
+                {
+                    "summary": summarize_davar_catalog(entries),
+                    "matches": [e.to_dict() for e in entries[: args.limit]],
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+        return 0
+
+    if args.command == "davar-ingest":
+        out_dir = Path(args.out_dir) if args.out_dir else (cfg.data_dir / "davar" / "ingested")
+        summary = ingest_davar_archive(args.source, out_dir=out_dir, bible_id=args.bible_id)
+        print(json.dumps(summary, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "qa-audit":
+        from audiofactory.qa_battery import (
+            AudioBibleQABattery,
+            NarratorReferenceProfile,
+            ReferenceClip,
+            load_wav_mono,
+        )
+        from audiofactory.qa_viewer import (
+            build_audio_qa_viewer_html,
+            encode_audio_data_uri,
+        )
+
+        ref_wavs = sorted(Path(args.ref_dir).glob("*.wav"))
+        cand_wavs = sorted(Path(args.cand_dir).glob("*.wav"))
+        refs = []
+        for rp in ref_wavs:
+            w, sr = load_wav_mono(rp, 16000)
+            refs.append(ReferenceClip(vref=rp.stem, wav=w, sr=sr))
+        profile = NarratorReferenceProfile(language=args.language).fit(refs)
+        battery = AudioBibleQABattery(profile)
+        reports = []
+        viewer_items = []
+        for cp in cand_wavs:
+            w, sr = load_wav_mono(cp, 16000)
+            rep = battery.audit_verse(item_id=cp.stem, vref=cp.stem, track=args.track, wav=w, sr=sr)
+            reports.append(rep)
+            d = rep.to_dict()
+            if args.embed_audio:
+                d["audio_uri"] = encode_audio_data_uri(cp)
+            viewer_items.append(d)
+        passage = battery.gate_a08_passage_macro_drift(reports)
+        out_payload = {
+            "language": args.language,
+            "track": args.track,
+            "n_refs": len(refs),
+            "n_audited": len(reports),
+            "passage_a08": passage.to_dict(),
+            "verses": [r.to_dict() for r in reports],
+        }
+        if args.out_json:
+            Path(args.out_json).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out_json).write_text(json.dumps(out_payload, indent=2, ensure_ascii=False), encoding="utf-8")
+        if args.out_html:
+            html_out = build_audio_qa_viewer_html(
+                title=f"8-Gate Blind Audio Bible QA — {args.language} ({args.track})",
+                subtitle=f"Calibrated on {len(refs)} reference clips · Audited {len(reports)} clips",
+                items=viewer_items,
+                passage_audits=[{"track": args.track, "language": args.language, **passage.to_dict()}],
+            )
+            Path(args.out_html).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out_html).write_text(html_out, encoding="utf-8")
+        print(
+            json.dumps(
+                {
+                    "language": args.language,
+                    "track": args.track,
+                    "n_audited": len(reports),
+                    "pass_count": sum(1 for r in reports if r.overall_verdict == "PASS"),
+                    "warn_count": sum(1 for r in reports if r.overall_verdict == "WARN"),
+                    "fail_count": sum(1 for r in reports if r.overall_verdict == "FAIL"),
+                    "passage_a08_verdict": passage.verdict,
                 },
                 indent=2,
             )
