@@ -714,14 +714,21 @@ class NarratorReferenceProfile:
         refs: list[ReferenceClip],
         background_unit_seqs: list[list[int]] | None = None,
         speaker_backend_name: str = "deterministic:SpectralMFCC",
+        extra_unit_anchors: list[tuple[str, str, list[int]]] | None = None,
     ) -> NarratorReferenceProfile:
-        """Fit all 8-gate calibration distributions strictly from reference clips."""
+        """Fit all 8-gate calibration distributions strictly from reference clips.
+
+        ``extra_unit_anchors`` optionally adds a full-book pre-tokenized anchor bank
+        (e.g. all ~1,050 Luke ``(vref, source_text, speech_bpe_units)`` tuples) into
+        A05 (Audio-FastNat) and A06 (Audio-FastIso) without requiring raw WAVs for
+        every anchor verse.
+        """
         if not refs:
             raise ValueError("Cannot calibrate NarratorReferenceProfile on empty reference list.")
         self.n_refs = len(refs)
         self.speaker_backend = speaker_backend_name
 
-        has_ssl = all(r.units is not None and len(r.units) > 0 for r in refs)
+        has_ssl = bool(extra_unit_anchors) or all(r.units is not None and len(r.units) > 0 for r in refs)
         self.unit_mode = "ssl_units" if has_ssl else "vq_mfcc"
 
         rates: list[float] = []
@@ -804,10 +811,24 @@ class NarratorReferenceProfile:
         # Fit A05 acoustic 3-gram LM and A06 anchor bank
         ref_units: list[list[int]] = []
         src_df: Counter[Any] = Counter()
-        tgt_df: Counter[Any] = Counter()
+        tgt_uni_df: Counter[Any] = Counter()
+        tgt_bi_df: Counter[Any] = Counter()
         self.anchors = []
+
+        anchor_items: list[tuple[str, str, list[int]]] = []
+        seen_vrefs: set[str] = set()
+        if extra_unit_anchors:
+            for vref_a, src_a, u_a in extra_unit_anchors:
+                if u_a:
+                    anchor_items.append((vref_a, src_a, _dedup_rle([int(x) for x in u_a])))
+                    seen_vrefs.add(vref_a)
         for r in refs:
+            if r.vref in seen_vrefs:
+                continue
             u = self.quantize_audio_to_units(r.wav, r.sr, precomputed_units=r.units)
+            anchor_items.append((r.vref, r.source_text, u))
+
+        for vref_a, src_a, u in anchor_items:
             ref_units.append(u)
             for i, tok in enumerate(u):
                 self.uni_counts[tok] += 1
@@ -817,31 +838,34 @@ class NarratorReferenceProfile:
                 if i >= 2:
                     self.tri_counts[(u[i - 2], u[i - 1], tok)] += 1
 
-            s_toks = _tokenize_source(r.source_text)
-            s_ng = _char_ngrams(r.source_text, 4) if r.source_text else Counter()
-            # Coarse cardinality (<=64) keeps acoustic 2-grams dense across 80-verse anchor banks
-            u_coarse = [tok % 64 for tok in u] if self.unit_mode == "ssl_units" else u
-            t_ng = _seq_ngrams(u_coarse, 2)
+            s_toks = _tokenize_source(src_a)
+            s_ng = _char_ngrams(src_a, 4) if src_a else Counter()
+            t_uni = Counter(u)
+            t_bi = _seq_ngrams(u, 2)
             for k in s_ng:
                 src_df[k] += 1
-            for k in t_ng:
-                tgt_df[k] += 1
+            for k in t_uni:
+                tgt_uni_df[k] += 1
+            for k in t_bi:
+                tgt_bi_df[k] += 1
             self.anchors.append(
                 {
-                    "vref": r.vref,
-                    "source_text": r.source_text,
+                    "vref": vref_a,
+                    "source_text": src_a,
                     "src_toks": s_toks,
                     "src_ng": s_ng,
-                    "units": u_coarse,
-                    "tgt_ng": t_ng,
-                    "n_units": len(u_coarse),
+                    "units": u,
+                    "tgt_uni": t_uni,
+                    "tgt_ng": t_bi,
+                    "n_units": len(u),
                 }
             )
 
         self.vocab_size = max(len(self.uni_counts), self.vq_k if self.unit_mode == "vq_mfcc" else 1024)
         n_docs = max(1, len(self.anchors))
         self.src_idf = {k: math.log((n_docs + 1.0) / (df + 1.0)) + 1.0 for k, df in src_df.items()}
-        self.tgt_idf = {k: math.log((n_docs + 1.0) / (df + 1.0)) + 1.0 for k, df in tgt_df.items()}
+        self.tgt_uni_idf = {k: math.log((n_docs + 1.0) / (df + 1.0)) + 1.0 for k, df in tgt_uni_df.items()}
+        self.tgt_idf = {k: math.log((n_docs + 1.0) / (df + 1.0)) + 1.0 for k, df in tgt_bi_df.items()}
 
         # Calibrate clean A05 NLL distribution via exact leave-one-out subtraction
         verse_nlls: list[float] = []
@@ -1299,10 +1323,10 @@ class AudioBibleQABattery:
                 metrics={"reason": "Missing source text or insufficient anchor bank"},
             )
 
-        u_raw = self.profile.quantize_audio_to_units(wav, sr, precomputed_units=units)
-        u = [tok % 64 for tok in u_raw] if self.profile.unit_mode == "ssl_units" else u_raw
+        u = self.profile.quantize_audio_to_units(wav, sr, precomputed_units=units)
         s_toks = _tokenize_source(source_text)
         s_ng = _char_ngrams(source_text, 4)
+        t_uni = Counter(u)
         t_ng = _seq_ngrams(u, 2)
 
         # Score all reference anchors purely on the SOURCE side (S policy)
@@ -1313,7 +1337,7 @@ class AudioBibleQABattery:
             s_cos = _counter_cosine(s_ng, anc["src_ng"], self.profile.src_idf)
             s_bleu = _smooth_bleu_seq(s_toks, anc["src_toks"], max_n=2)
             s_len_sim = min(len(s_toks), len(anc["src_toks"])) / max(1, max(len(s_toks), len(anc["src_toks"])))
-            s_sim = 0.45 * s_cos + 0.35 * s_bleu + 0.20 * s_len_sim
+            s_sim = 0.50 * s_cos + 0.35 * s_bleu + 0.15 * s_len_sim
             scored.append((s_sim, idx))
         scored.sort(key=lambda x: x[0], reverse=True)
         if len(scored) < 6:
@@ -1332,12 +1356,13 @@ class AudioBibleQABattery:
 
         v_s: list[float] = []
         v_t: list[float] = []
+        uni_idf = getattr(self.profile, "tgt_uni_idf", None)
         for s_sim, idx in chosen:
             anc = self.profile.anchors[idx]
-            t_cos = _counter_cosine(t_ng, anc["tgt_ng"], self.profile.tgt_idf)
-            t_bleu = _smooth_bleu_seq(u, anc["units"], max_n=2)
+            t_u_cos = _counter_cosine(t_uni, anc["tgt_uni"], uni_idf)
+            t_b_cos = _counter_cosine(t_ng, anc["tgt_ng"], self.profile.tgt_idf)
             t_len_sim = min(len(u), anc["n_units"]) / max(1, max(len(u), anc["n_units"]))
-            t_sim = 0.40 * t_cos + 0.35 * t_bleu + 0.25 * t_len_sim
+            t_sim = 0.45 * t_u_cos + 0.35 * t_b_cos + 0.20 * t_len_sim
             v_s.append(s_sim)
             v_t.append(t_sim)
 
