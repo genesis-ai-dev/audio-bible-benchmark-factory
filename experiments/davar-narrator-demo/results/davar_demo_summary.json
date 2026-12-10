@@ -1,0 +1,44 @@
+{
+  "languages": {
+    "btt": {
+      "iso": "btt",
+      "name": "Bete-Bendi (Nigeria)",
+      "train_book": "LUK",
+      "n_train_verses": 1106,
+      "train_hours": 3.3,
+      "holdout_book": "ACT",
+      "n_holdout": 20,
+      "epochs": 45,
+      "lr": "7.5e-5",
+      "human_chrf": 60.48,
+      "zs_chrf": 28.01,
+      "ft_chrf": 67.16,
+      "ft_vs_human_chrf": 69.75,
+      "human_ecapa": 0.6461,
+      "ft_ecapa": 0.774,
+      "human_mean_gates": 6.3,
+      "ft_mean_gates": 6.7,
+      "ft_exact_close_pct": 0.9234
+    },
+    "asm": {
+      "iso": "asm",
+      "name": "Assamese (India)",
+      "train_book": "LUK",
+      "n_train_verses": 1029,
+      "train_hours": 2.66,
+      "holdout_book": "MRK",
+      "n_holdout": 20,
+      "epochs": 45,
+      "lr": "7.5e-5",
+      "human_chrf": 14.73,
+      "zs_chrf": 17.55,
+      "ft_chrf": 11.91,
+      "ft_vs_human_chrf": 11.48,
+      "human_ecapa": 0.7178,
+      "ft_ecapa": 0.8027,
+      "human_mean_gates": 4.2,
+      "ft_mean_gates": 5.15,
+      "ft_exact_close_pct": 0.074
+    }
+  }
+}
