@@ -83,6 +83,34 @@ audiofactory lq-download --iso sat --books LUK --limit 100
 
 ---
 
+## Open-License Studio Corpora (Zero API Key Required)
+
+### Snow Mountain (`bridgeconn/snow-mountain`, `CC BY-SA 4.0`, 15 Indian Languages / 157.9 GB)
+Studio-recorded, single-speaker Indian Audio Bibles pre-sliced to verse-level WAVs with Devanagari/Indic transcripts — including **10 North-Indian Himachal Pahari / Indo-Aryan NTs** (`bhadrawahi`, `bilaspuri`, `dogri`, `gaddi`, `haryanvi`, `kangri`, `kulvi`, `kulvi_outer_seraji`, `mandeali`, `pahari_mahasui` — 5 directly overlapping Davar's TLF list), Hindi OT (39 books), and **4 full 66-book Dravidian Bibles** (`kannada`, `malayalam`, `tamil`, `telugu`):
+
+```bash
+audiofactory sm-list
+audiofactory sm-list --davar-overlap-only
+audiofactory sm-download dogri --books LUK,ACT
+```
+
+### BibleTTS (`OpenSLR 129`, `CC BY-SA 4.0`, 6 African 48 kHz Studio Bibles)
+High-fidelity 48 kHz 24-bit single-speaker studio Bibles in Akuapem Twi, Asante Twi, Ewe, Hausa, Lingala, and Yoruba with book-level `train` / `dev` (`EZR`) / `test` (`COL`) splits:
+
+```bash
+audiofactory bibletts-list
+audiofactory bibletts-download hausa --splits dev,test
+```
+
+### Open 8-Gate Blind Audio Bible QA (`qa-audit`) & Colab Narrator-Clone Demo
+Audit any generated or studio Audio Bible blindly against a narrator reference set (`A01`–`A08`: SpeechBrain `ECAPA-TDNN` speaker lock, `Praat` prosody/pitch/HNR, `BS.1770` LUFS & studio SNR, 50 Hz speech-only stutter-loop detection, and `Audio-FastIso`/`Audio-FastNat` strictly-indirect OOV & duration triangulation), or launch the 1-book Luke `F5-TTS` (`use_ema=False`) narrator-clone training notebook directly on a Google Colab GPU:
+
+- **Blind QA CLI:** `audiofactory qa-audit --ref-dir <luke_wavs> --cand-dir <acts_wavs> --language dgo --out-html qa_report.html --embed-audio`
+- **Google Colab GPU Notebook:** [`experiments/davar-narrator-demo/colab_snow_mountain_f5tts.ipynb`](experiments/davar-narrator-demo/colab_snow_mountain_f5tts.ipynb)
+- **Davar Local Archive Ingest:** `audiofactory davar-catalog` / `audiofactory davar-ingest <local.zip>`
+
+---
+
 ## Seven Ready-to-Run Experiment Tracks (`experiments/`)
 
 | Track | Directory | Focus |

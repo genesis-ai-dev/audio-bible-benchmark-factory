@@ -25,6 +25,12 @@ from audiofactory.langquest import (
     LangQuestReadGateClient,
     download_clips_batch,
 )
+from audiofactory.open_corpora import (
+    BIBLETTS_LANGUAGES,
+    SNOW_MOUNTAIN_LANGUAGES,
+    download_bibletts,
+    download_snow_mountain,
+)
 from audiofactory.panels import (
     save_panel,
     select_drama_contrast_panel,
@@ -179,6 +185,29 @@ def build_parser() -> argparse.ArgumentParser:
     s_dvi.add_argument("source", type=str, help="Path to downloaded Davar .zip or extracted chapter folder.")
     s_dvi.add_argument("--bible-id", type=str, default=None, help="Override Davar Bible ID (default: stem of source).")
     s_dvi.add_argument("--out-dir", type=str, default=None, help="Destination root (default: data/davar/ingested).")
+
+    # Open CC BY-SA 4.0 corpora: Snow Mountain (15 Indian languages) & BibleTTS (OpenSLR 129, 6 African languages)
+    s_sml = sub.add_parser("sm-list", help="List all 15 Indian languages in Snow Mountain (bridgeconn/snow-mountain, CC BY-SA 4.0).")
+    s_sml.add_argument("--davar-overlap-only", action="store_true", help="Only show languages overlapping Davar's North-India TLF catalog.")
+    s_sml.add_argument("--json", action="store_true", dest="as_json")
+
+    s_smd = sub.add_parser("sm-download", help="Download verse-aligned studio WAVs + transcripts from Snow Mountain (zero API key).")
+    s_smd.add_argument("language", type=str, help="Language slug or ISO-639-3 code (e.g. dogri, dgo, kulvi, kfx, pahari_mahasui).")
+    s_smd.add_argument("--books", type=str, default=None, help="Comma-separated USFM books (e.g. LUK,ACT,PHM). Omit for all books.")
+    s_smd.add_argument("--out-dir", type=str, default=None, help="Destination root (default: data/snow_mountain).")
+    s_smd.add_argument("--overwrite", action="store_true")
+    s_smd.add_argument("--keep-archives", action="store_true", help="Keep downloaded .tar.gz archives after extraction.")
+
+    s_btl = sub.add_parser("bibletts-list", help="List all 6 Sub-Saharan African studio languages in BibleTTS (OpenSLR 129, CC BY-SA 4.0).")
+    s_btl.add_argument("--json", action="store_true", dest="as_json")
+
+    s_btd = sub.add_parser("bibletts-download", help="Download 48 kHz studio FLAC + transcripts from OpenSLR 129 BibleTTS (zero API key).")
+    s_btd.add_argument("language", type=str, help="Language slug or ISO-639-3 code (e.g. hausa, hau, ewe, yoruba, lingala).")
+    s_btd.add_argument("--splits", type=str, default=None, help="Optional comma-separated splits to extract (train,dev,test).")
+    s_btd.add_argument("--books", type=str, default=None, help="Optional comma-separated USFM books to extract (e.g. LUK,ACT,COL).")
+    s_btd.add_argument("--out-dir", type=str, default=None, help="Destination root (default: data/bibletts).")
+    s_btd.add_argument("--overwrite", action="store_true")
+    s_btd.add_argument("--delete-archive", action="store_true", help="Delete the .tgz archive after extraction.")
 
     # Open 8-Gate Blind Audio Bible QA Battery
     s_qa = sub.add_parser("qa-audit", help="Run the 8-Gate Blind Audio Bible QA Battery on a directory of WAV files.")
@@ -519,6 +548,63 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "davar-ingest":
         out_dir = Path(args.out_dir) if args.out_dir else (cfg.data_dir / "davar" / "ingested")
         summary = ingest_davar_archive(args.source, out_dir=out_dir, bible_id=args.bible_id)
+        print(json.dumps(summary, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "sm-list":
+        langs = list(SNOW_MOUNTAIN_LANGUAGES.values())
+        if args.davar_overlap_only:
+            langs = [lang for lang in langs if lang.davar_tlf_overlap]
+        if args.as_json:
+            print(json.dumps([lang.to_dict() for lang in langs], indent=2, ensure_ascii=False))
+        else:
+            print(f"{'SLUG':<20} {'ISO':<4} {'SCOPE':<5} {'BOOKS':>5} {'SIZE_GB':>7} {'DAVAR_TLF':<9} NAME")
+            for lang in langs:
+                tag = "YES" if lang.davar_tlf_overlap else "-"
+                print(
+                    f"{lang.slug:<20} {lang.iso3:<4} {lang.scope:<5} {lang.n_books:>5} "
+                    f"{lang.size_gb:>7.2f} {tag:<9} {lang.name}"
+                )
+        return 0
+
+    if args.command == "sm-download":
+        out_dir = Path(args.out_dir) if args.out_dir else (cfg.data_dir / "snow_mountain")
+        books = [b.strip().upper() for b in args.books.split(",") if b.strip()] if args.books else None
+        summary = download_snow_mountain(
+            args.language,
+            dest_root=out_dir,
+            books=books,
+            overwrite=args.overwrite,
+            keep_archives=args.keep_archives,
+        )
+        print(json.dumps(summary, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "bibletts-list":
+        langs = list(BIBLETTS_LANGUAGES.values())
+        if args.as_json:
+            print(json.dumps([lang.to_dict() for lang in langs], indent=2, ensure_ascii=False))
+        else:
+            print(f"{'SLUG':<14} {'ISO':<4} {'SR':>6} {'DATACOMMONS_ID':<32} ARCHIVE_URL")
+            for lang in langs:
+                print(
+                    f"{lang.slug:<14} {lang.iso3:<4} {lang.sample_rate:>6} "
+                    f"{lang.datacommons_id:<32} {lang.archive_url}"
+                )
+        return 0
+
+    if args.command == "bibletts-download":
+        out_dir = Path(args.out_dir) if args.out_dir else (cfg.data_dir / "bibletts")
+        splits = [s.strip().lower() for s in args.splits.split(",") if s.strip()] if args.splits else None
+        books = [b.strip().upper() for b in args.books.split(",") if b.strip()] if args.books else None
+        summary = download_bibletts(
+            args.language,
+            dest_root=out_dir,
+            splits=splits,
+            books=books,
+            overwrite=args.overwrite,
+            keep_archive=not args.delete_archive,
+        )
         print(json.dumps(summary, indent=2, ensure_ascii=False))
         return 0
 
