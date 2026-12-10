@@ -19,6 +19,11 @@ from audiofactory.davar import (
     load_davar_catalog,
     summarize_davar_catalog,
 )
+from audiofactory.jesusfilm import (
+    FEATURED_VIDEOS,
+    JesusFilmClient,
+    download_jesusfilm_variant,
+)
 from audiofactory.langquest import (
     DEFAULT_R2_BUCKET,
     DEFAULT_READ_URL,
@@ -208,6 +213,35 @@ def build_parser() -> argparse.ArgumentParser:
     s_btd.add_argument("--out-dir", type=str, default=None, help="Destination root (default: data/bibletts).")
     s_btd.add_argument("--overwrite", action="store_true")
     s_btd.add_argument("--delete-archive", action="store_true", help="Delete the .tgz archive after extraction.")
+
+    # Jesus Film Project public GraphQL & parallel audio/VTT connector
+    s_jfc = sub.add_parser("jf-catalog", help="List top multi-language films & collections on jesusfilm.org (zero auth).")
+    s_jfc.add_argument("--limit", type=int, default=40)
+    s_jfc.add_argument("--featured", action="store_true", help="Show curated Scripture film IDs offline.")
+    s_jfc.add_argument("--json", action="store_true", dest="as_json")
+
+    s_jfl = sub.add_parser("jf-languages", help="List spoken languages & VTT subtitle availability for a Jesus Film video ID.")
+    s_jfl.add_argument("video_id", type=str, nargs="?", default="1_jf-0-0", help="Video ID (default: 1_jf-0-0 JESUS film).")
+    s_jfl.add_argument("--iso", type=str, default=None, help="Filter by ISO-639-3 code.")
+    s_jfl.add_argument("--search", type=str, default=None, help="Substring match on language name or slug.")
+    s_jfl.add_argument("--with-subtitles", action="store_true", help="Only languages with WebVTT/SRT scripts.")
+    s_jfl.add_argument("--limit", type=int, default=50)
+    s_jfl.add_argument("--json", action="store_true", dest="as_json")
+
+    s_jfcl = sub.add_parser("jf-clips", help="List Bible-cited scene/chapter clips inside a Jesus Film feature or LUMO collection.")
+    s_jfcl.add_argument("video_id", type=str, nargs="?", default="1_jf-0-0", help="Video/collection ID (e.g. 1_jf-0-0, GOLukeCollection).")
+    s_jfcl.add_argument("--json", action="store_true", dest="as_json")
+
+    s_jfd = sub.add_parser("jf-download", help="Download audio (16 kHz WAV) + VTT scripts from jesusfilm.org for one or more languages.")
+    s_jfd.add_argument("video_id", type=str, help="Video or clip ID (e.g. 1_jf-0-0 or 1_jf6102-0-0).")
+    s_jfd.add_argument("--lang-ids", type=str, default=None, help="Comma-separated Jesus Film language IDs (e.g. 529,496,21028).")
+    s_jfd.add_argument("--iso", type=str, default=None, help="Comma-separated ISO-639-3 codes (resolved automatically; e.g. eng,fra,dgo).")
+    s_jfd.add_argument("--quality", type=str, default="distroLow", help="Preferred MP4 quality to extract audio from (default: distroLow).")
+    s_jfd.add_argument("--sample-rate", type=int, default=16000)
+    s_jfd.add_argument("--slice-vtt", action="store_true", help="Slice WAV into per-cue parallel utterances using VTT timestamps.")
+    s_jfd.add_argument("--keep-video", action="store_true", help="Keep the downloaded MP4 alongside the extracted WAV.")
+    s_jfd.add_argument("--out-dir", type=str, default=None, help="Destination root (default: data/jesusfilm).")
+    s_jfd.add_argument("--overwrite", action="store_true")
 
     # Open 8-Gate Blind Audio Bible QA Battery
     s_qa = sub.add_parser("qa-audit", help="Run the 8-Gate Blind Audio Bible QA Battery on a directory of WAV files.")
@@ -606,6 +640,93 @@ def main(argv: Sequence[str] | None = None) -> int:
             keep_archive=not args.delete_archive,
         )
         print(json.dumps(summary, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "jf-catalog":
+        if args.featured:
+            if args.as_json:
+                print(json.dumps(FEATURED_VIDEOS, indent=2, ensure_ascii=False))
+            else:
+                for vid, desc in FEATURED_VIDEOS.items():
+                    print(f"{vid:<20} {desc}")
+            return 0
+        jf = JesusFilmClient()
+        rows = jf.list_top_videos(limit=args.limit)
+        if args.as_json:
+            print(json.dumps(rows, indent=2, ensure_ascii=False))
+        else:
+            print(f"{'VIDEO_ID':<22} {'LABEL':<12} {'LANGS':>5} {'CLIPS':>5}  TITLE")
+            for r in rows:
+                print(
+                    f"{r['id']:<22} {r['label']:<12} {r['variant_languages_count']:>5} "
+                    f"{r['children_count']:>5}  {r['title']}"
+                )
+        return 0
+
+    if args.command == "jf-languages":
+        jf = JesusFilmClient()
+        rows = jf.list_video_languages(args.video_id)
+        if args.iso:
+            target_iso = args.iso.strip().lower()
+            rows = [r for r in rows if r["iso3"] == target_iso]
+        if args.search:
+            q = args.search.strip().lower()
+            rows = [r for r in rows if q in r["name"].lower() or q in r["slug"].lower() or q in r["iso3"]]
+        if args.with_subtitles:
+            rows = [r for r in rows if r["has_subtitles"]]
+        if args.as_json:
+            print(json.dumps(rows[: args.limit], indent=2, ensure_ascii=False))
+        else:
+            print(f"{'LANG_ID':<9} {'ISO3':<5} {'VTT':<4} {'NAME':<32} SLUG")
+            for r in rows[: args.limit]:
+                vtt_tag = "YES" if r["has_subtitles"] else "-"
+                print(f"{r['language_id']:<9} {r['iso3']:<5} {vtt_tag:<4} {r['name'][:31]:<32} {r['slug']}")
+            print(f"\nMatched {len(rows)} languages on {args.video_id} (showing up to {args.limit}).", file=sys.stderr)
+        return 0
+
+    if args.command == "jf-clips":
+        jf = JesusFilmClient()
+        clips = jf.list_video_clips(args.video_id)
+        if args.as_json:
+            print(json.dumps(clips, indent=2, ensure_ascii=False))
+        else:
+            print(f"{'#':>3} {'CLIP_ID':<18} {'LANGS':>5} {'CITATIONS':<24} TITLE")
+            for c in clips:
+                cites = ", ".join(c["bible_citations"])[:23]
+                print(f"{c['order']:>3} {c['id']:<18} {c['variant_languages_count']:>5} {cites:<24} {c['title']}")
+        return 0
+
+    if args.command == "jf-download":
+        jf = JesusFilmClient()
+        lang_ids: list[str] = []
+        if args.lang_ids:
+            lang_ids.extend([x.strip() for x in args.lang_ids.split(",") if x.strip()])
+        if args.iso:
+            wanted_isos = {x.strip().lower() for x in args.iso.split(",") if x.strip()}
+            all_langs = jf.list_video_languages(args.video_id)
+            seen_iso: set[str] = set()
+            for r in all_langs:
+                if r["iso3"] in wanted_isos and r["iso3"] not in seen_iso:
+                    lang_ids.append(r["language_id"])
+                    seen_iso.add(r["iso3"])
+        if not lang_ids:
+            raise ValueError("Provide --lang-ids (e.g. 529,496) or --iso (e.g. eng,fra).")
+        out_dir = Path(args.out_dir) if args.out_dir else (cfg.data_dir / "jesusfilm")
+        results = [
+            download_jesusfilm_variant(
+                jf,
+                video_id=args.video_id,
+                language_id=lid,
+                dest_root=out_dir,
+                prefer_quality=args.quality,
+                sample_rate=args.sample_rate,
+                keep_video=args.keep_video,
+                slice_vtt=args.slice_vtt,
+                overwrite=args.overwrite,
+            )
+            for lid in lang_ids
+        ]
+        print(json.dumps(results, indent=2, ensure_ascii=False))
         return 0
 
     if args.command == "qa-audit":

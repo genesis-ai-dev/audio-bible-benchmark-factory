@@ -102,6 +102,16 @@ audiofactory bibletts-list
 audiofactory bibletts-download hausa --splits dev,test
 ```
 
+### Jesus Film Project (`jesusfilm.org` Public GraphQL — 2,313 Frame-Aligned Languages)
+Queries the public `api-gateway.central.jesusfilm.org` GraphQL API for the **2,313-language *JESUS* film** (`1_jf-0-0` + its 61 Bible-cited scene clips), the four **LUMO word-for-word Gospels** (`GOMattCollection`, `GOMarkCollection`, `GOLukeCollection`, `GOJohnCollection`), *Magdalena* (249 langs), and *Story of Jesus for Children* (193 langs) — downloading WebVTT scripts, extracting 16 kHz mono WAVs from `distroLow` MP4s via `ffmpeg`, and optionally slicing cue-aligned parallel speech utterances:
+
+```bash
+audiofactory jf-catalog --featured
+audiofactory jf-clips 1_jf-0-0
+audiofactory jf-languages 1_jf-0-0 --with-subtitles --limit 30
+audiofactory jf-download 1_jf6102-0-0 --iso eng,fra --slice-vtt
+```
+
 ### Open 8-Gate Blind Audio Bible QA (`qa-audit`) & Colab Narrator-Clone Demo
 Audit any generated or studio Audio Bible blindly against a narrator reference set (`A01`–`A08`: SpeechBrain `ECAPA-TDNN` speaker lock, `Praat` prosody/pitch/HNR, `BS.1770` LUFS & studio SNR, 50 Hz speech-only stutter-loop detection, and `Audio-FastIso`/`Audio-FastNat` strictly-indirect OOV & duration triangulation), or launch the 1-book Luke `F5-TTS` (`use_ema=False`) narrator-clone training notebook directly on a Google Colab GPU:
 
