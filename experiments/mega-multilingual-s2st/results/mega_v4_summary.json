@@ -1,0 +1,206 @@
+{
+  "model": "mega_v4_Qwen/Qwen3-4B_lora24_speech_bpe_4096",
+  "train_languages_total": 158,
+  "train_languages_by_source": {
+    "bible-brain": 79,
+    "jesusfilm": 58,
+    "langquest-cc0": 8,
+    "snow-mountain": 13
+  },
+  "train_pairs_total": 70542,
+  "train_pairs_by_source": {
+    "bible-brain": 35550,
+    "jesusfilm": 25976,
+    "langquest-cc0": 3166,
+    "snow-mountain": 5850
+  },
+  "base_steps": 700,
+  "luke_steps": 140,
+  "per_language": {
+    "btt": {
+      "n_verses": 40,
+      "mms_adapter": "btt",
+      "chrf_vs_gt_audio": {
+        "mean": 16.85,
+        "ci_low": 15.68,
+        "ci_high": 18.15
+      },
+      "v3_87lang_chrf_vs_gt_audio": 23.99,
+      "delta_vs_v3": -7.14,
+      "chrf_vs_gold_text": null,
+      "mean_cer_vs_gt_audio": 0.7547,
+      "oov_auroc_leak": 0.6097,
+      "err_auroc_nll": 0.3867,
+      "discovered_neighbors_top5": [
+        [
+          "gbl",
+          0.4257
+        ],
+        [
+          "hau",
+          0.4057
+        ],
+        [
+          "mbh",
+          0.4056
+        ],
+        [
+          "fue",
+          0.404
+        ],
+        [
+          "yor",
+          0.3888
+        ]
+      ]
+    },
+    "abi": {
+      "n_verses": 40,
+      "mms_adapter": "abi",
+      "chrf_vs_gt_audio": {
+        "mean": 13.1,
+        "ci_low": 12.01,
+        "ci_high": 14.04
+      },
+      "v3_87lang_chrf_vs_gt_audio": 18.38,
+      "delta_vs_v3": -5.28,
+      "chrf_vs_gold_text": null,
+      "mean_cer_vs_gt_audio": 0.8419,
+      "oov_auroc_leak": 0.6667,
+      "err_auroc_nll": 0.5833,
+      "discovered_neighbors_top5": [
+        [
+          "any",
+          0.5363
+        ],
+        [
+          "sev",
+          0.5327
+        ],
+        [
+          "ktj",
+          0.5006
+        ],
+        [
+          "niy",
+          0.4892
+        ],
+        [
+          "bov",
+          0.4707
+        ]
+      ]
+    },
+    "asm": {
+      "n_verses": 40,
+      "mms_adapter": "asm",
+      "chrf_vs_gt_audio": {
+        "mean": 14.15,
+        "ci_low": 12.79,
+        "ci_high": 15.43
+      },
+      "v3_87lang_chrf_vs_gt_audio": 19.31,
+      "delta_vs_v3": -5.16,
+      "chrf_vs_gold_text": null,
+      "mean_cer_vs_gt_audio": 0.9724,
+      "oov_auroc_leak": 0.5962,
+      "err_auroc_nll": 0.5867,
+      "discovered_neighbors_top5": [
+        [
+          "sm_kulvi_outer_seraji",
+          0.4283
+        ],
+        [
+          "sm_pahari_mahasui",
+          0.4227
+        ],
+        [
+          "ben",
+          0.4103
+        ],
+        [
+          "mar",
+          0.375
+        ],
+        [
+          "sm_malayalam",
+          0.3614
+        ]
+      ]
+    },
+    "pap": {
+      "n_verses": 40,
+      "mms_adapter": "pap",
+      "chrf_vs_gt_audio": {
+        "mean": 18.19,
+        "ci_low": 17.34,
+        "ci_high": 19.05
+      },
+      "v3_87lang_chrf_vs_gt_audio": 20.37,
+      "delta_vs_v3": -2.18,
+      "chrf_vs_gold_text": null,
+      "mean_cer_vs_gt_audio": 0.9981,
+      "oov_auroc_leak": 0.6991,
+      "err_auroc_nll": 0.6517,
+      "discovered_neighbors_top5": [
+        [
+          "ame",
+          0.3712
+        ],
+        [
+          "fin",
+          0.3098
+        ],
+        [
+          "agu",
+          0.2967
+        ],
+        [
+          "po1",
+          0.254
+        ],
+        [
+          "hin",
+          0.2527
+        ]
+      ]
+    },
+    "dgo": {
+      "n_verses": 40,
+      "mms_adapter": "hin",
+      "chrf_vs_gt_audio": {
+        "mean": 14.17,
+        "ci_low": 13.24,
+        "ci_high": 15.03
+      },
+      "v3_87lang_chrf_vs_gt_audio": null,
+      "delta_vs_v3": null,
+      "chrf_vs_gold_text": 13.75,
+      "mean_cer_vs_gt_audio": 0.8946,
+      "oov_auroc_leak": 0.6044,
+      "err_auroc_nll": 0.66,
+      "discovered_neighbors_top5": [
+        [
+          "sm_haryanvi",
+          0.5429
+        ],
+        [
+          "bgc",
+          0.5342
+        ],
+        [
+          "sm_mandeali",
+          0.5001
+        ],
+        [
+          "sm_gaddi",
+          0.4927
+        ],
+        [
+          "sm_kulvi_outer_seraji",
+          0.4821
+        ]
+      ]
+    }
+  }
+}

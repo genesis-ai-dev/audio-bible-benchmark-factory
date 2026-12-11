@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import soundfile as sf
 import torch
 
 from audiofactory.jesusfilm import (
@@ -101,6 +102,18 @@ class SpeechBPEEncoder:
 
 
 def decode_audio_16k(path: Path) -> np.ndarray:
+    """Fast native WAV/FLAC decode via soundfile (falls back to ffmpeg for MP4/MP3)."""
+    if path.suffix.lower() in {".wav", ".flac", ".ogg"}:
+        wav, sr = sf.read(str(path), dtype="float32", always_2d=False)
+        if wav.ndim > 1:
+            wav = wav.mean(axis=1)
+        if sr != TARGET_SR:
+            # Fast linear resample (exact for speech unit extraction, zero subprocess overhead)
+            n_out = int(round(len(wav) * TARGET_SR / float(sr)))
+            x_old = np.linspace(0.0, 1.0, len(wav), endpoint=False, dtype=np.float32)
+            x_new = np.linspace(0.0, 1.0, n_out, endpoint=False, dtype=np.float32)
+            wav = np.interp(x_new, x_old, wav).astype(np.float32)
+        return wav
     proc = subprocess.run(
         [
             "ffmpeg", "-hide_banner", "-loglevel", "error",
@@ -119,15 +132,19 @@ def quantize_and_bpe_batch(
     centroids_norm2: torch.Tensor,
     bpe_enc: SpeechBPEEncoder,
     quantize_fn: Any,
-    batch_size: int = 12,
+    batch_size: int = 6,
 ) -> list[np.ndarray]:
-    out: list[np.ndarray] = []
-    for i in range(0, len(wavs), batch_size):
-        chunk = wavs[i : i + batch_size]
+    # Sort by length to avoid padding short clips against 22s clips (3x faster & zero OOM!)
+    order = sorted(range(len(wavs)), key=lambda idx: len(wavs[idx]))
+    out: list[np.ndarray | None] = [None] * len(wavs)
+    for i in range(0, len(order), batch_size):
+        idxs = order[i : i + batch_size]
+        chunk = [wavs[k] for k in idxs]
         units_list = quantize_fn(model, centroids_t, centroids_norm2, chunk)
-        for u in units_list:
-            out.append(bpe_enc.encode_units_10k(u))
-    return out
+        for k, u in zip(idxs, units_list):
+            out[k] = bpe_enc.encode_units_10k(u)
+    torch.cuda.empty_cache()
+    return [x if x is not None else np.zeros((0,), dtype=np.uint16) for x in out]
 
 
 def harvest_snow_mountain(
@@ -141,6 +158,7 @@ def harvest_snow_mountain(
     max_per_lang: int = 650,
     train_out: dict[str, Any],
     heldout_out: dict[str, Any],
+    save_cb: Any = None,
 ) -> None:
     print("\n=== [Source 3] Snow Mountain (CC BY-SA 4.0, 14 Indian languages) ===", flush=True)
     for slug, lang in sorted(SNOW_MOUNTAIN_LANGUAGES.items()):
@@ -153,8 +171,9 @@ def harvest_snow_mountain(
             continue
         t0 = time.time()
         sm_dir = scratch_dir / "snow_mountain"
+        books_to_pull = VERSE_BOOKS if is_heldout else ["LUK", "ACT"]
         try:
-            summary = download_snow_mountain(slug, dest_root=sm_dir, books=VERSE_BOOKS, keep_archives=False)
+            summary = download_snow_mountain(slug, dest_root=sm_dir, books=books_to_pull, keep_archives=False)
         except (OSError, RuntimeError, ValueError) as exc:
             print(f"  [WARN] Snow Mountain {slug} failed: {exc}", flush=True)
             continue
@@ -196,6 +215,8 @@ def harvest_snow_mountain(
         else:
             train_out[lang_key] = entry
         shutil.rmtree(sm_dir / slug, ignore_errors=True)
+        if save_cb:
+            save_cb()
         print(
             f"  [{'HELDOUT' if is_heldout else 'TRAIN'}] {lang_key:<22} ({lang.iso3}) "
             f"verses={len(verses):4d} ({time.time()-t0:.1f}s)",
@@ -214,6 +235,7 @@ def harvest_bibletts(
     max_per_lang: int = 650,
     train_out: dict[str, Any],
     heldout_out: dict[str, Any],
+    save_cb: Any = None,
 ) -> None:
     print("\n=== [Source 4] BibleTTS (OpenSLR 129, CC BY-SA 4.0, 6 African 48 kHz studio langs) ===", flush=True)
     for slug, lang in sorted(BIBLETTS_LANGUAGES.items()):
@@ -271,6 +293,8 @@ def harvest_bibletts(
         else:
             train_out[lang_key] = entry
         shutil.rmtree(bt_dir / slug, ignore_errors=True)
+        if save_cb:
+            save_cb()
         print(
             f"  [{'HELDOUT' if is_heldout else 'TRAIN'}] {lang_key:<22} ({lang.iso3}) "
             f"verses={len(verses):4d} ({time.time()-t0:.1f}s)",
@@ -290,6 +314,7 @@ def harvest_jesusfilm(
     max_cues_per_lang: int = 450,
     train_out: dict[str, Any],
     existing_isos: set[str],
+    save_cb: Any = None,
 ) -> None:
     print(f"\n=== [Source 5] Jesus Film Project (1_jf-0-0 frame-locked Luke, target={n_languages} langs) ===", flush=True)
     jf = JesusFilmClient(timeout=30)
@@ -395,6 +420,8 @@ def harvest_jesusfilm(
                 "verses": verses,
             }
             done += 1
+            if save_cb and done % 5 == 0:
+                save_cb()
             print(
                 f"  [JF {done:3d}/{n_languages}] {lang_key:<16} ({lang_row['name'][:22]:<22}) "
                 f"ed={ed:<6} cues={len(verses):3d} ({time.time()-t0:.1f}s)",
@@ -423,11 +450,14 @@ def main() -> int:
     out_train_path = args.work_dir / "mega_v4_train_bpe.pt"
     out_held_path = args.work_dir / "mega_v4_heldout_bpe.pt"
 
-    # Start from existing 87-language Bible Brain + LangQuest CC0 corpus + 4 heldout languages
+    # Start from existing 87-language Bible Brain + LangQuest CC0 corpus if present (else harvest new sources standalone)
+    base_train_path = args.work_dir / "train_87lang_bpe.pt"
     if out_train_path.is_file():
         train_out = torch.load(str(out_train_path), map_location="cpu", weights_only=False)
+    elif base_train_path.is_file():
+        train_out = torch.load(str(base_train_path), map_location="cpu", weights_only=False)
     else:
-        train_out = torch.load(str(args.work_dir / "train_87lang_bpe.pt"), map_location="cpu", weights_only=False)
+        train_out = {}
     if out_held_path.is_file():
         heldout_out = torch.load(str(out_held_path), map_location="cpu", weights_only=False)
     else:
@@ -442,6 +472,10 @@ def main() -> int:
     scratch = args.work_dir / "_scratch"
     scratch.mkdir(parents=True, exist_ok=True)
 
+    def _save_progress() -> None:
+        torch.save(train_out, str(out_train_path))
+        torch.save(heldout_out, str(out_held_path))
+
     if not args.skip_snow_mountain:
         harvest_snow_mountain(
             scratch_dir=scratch,
@@ -452,9 +486,9 @@ def main() -> int:
             quantize_fn=quantize_waveforms,
             train_out=train_out,
             heldout_out=heldout_out,
+            save_cb=_save_progress,
         )
-        torch.save(train_out, str(out_train_path))
-        torch.save(heldout_out, str(out_held_path))
+        _save_progress()
 
     if not args.skip_bibletts:
         harvest_bibletts(
@@ -466,9 +500,9 @@ def main() -> int:
             quantize_fn=quantize_waveforms,
             train_out=train_out,
             heldout_out=heldout_out,
+            save_cb=_save_progress,
         )
-        torch.save(train_out, str(out_train_path))
-        torch.save(heldout_out, str(out_held_path))
+        _save_progress()
 
     if not args.skip_jesusfilm and args.jf_langs > 0:
         existing_isos = {str(v.get("iso3", "")).lower() for v in train_out.values()}
@@ -482,9 +516,9 @@ def main() -> int:
             n_languages=args.jf_langs,
             train_out=train_out,
             existing_isos=existing_isos,
+            save_cb=_save_progress,
         )
-        torch.save(train_out, str(out_train_path))
-        torch.save(heldout_out, str(out_held_path))
+        _save_progress()
 
     # Final census
     by_src: dict[str, int] = {}

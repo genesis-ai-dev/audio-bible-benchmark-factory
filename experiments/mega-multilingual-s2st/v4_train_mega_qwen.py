@@ -268,6 +268,8 @@ def train_qwen_speech(
     grad_accum: int,
     max_steps: int,
     label: str,
+    save_every: int = 0,
+    save_fn: Any = None,
 ) -> None:
     wrapper.train()
     params = [p for p in wrapper.parameters() if p.requires_grad]
@@ -303,8 +305,10 @@ def train_qwen_speech(
         opt.zero_grad(set_to_none=True)
         step += 1
         losses.append(step_loss)
-        if step == 1 or step % 50 == 0 or step == max_steps:
+        if step == 1 or step % 25 == 0 or step == max_steps:
             print(f"  [{label}] step {step}/{max_steps} loss={float(np.mean(losses[-25:])):.4f} ({time.time()-t0:.1f}s)", flush=True)
+        if save_every > 0 and save_fn is not None and step % save_every == 0 and step < max_steps:
+            save_fn(step)
     wrapper.eval()
 
 
@@ -400,8 +404,25 @@ def main() -> int:
         wrapper.speech_emb.load_state_dict(sh["emb"])
         wrapper.speech_head.load_state_dict(sh["head"])
     else:
+        def _save_base(step_num: int) -> None:
+            ckpt_d = args.out_dir / f"mega_v4_base_step{step_num}"
+            ckpt_d.mkdir(parents=True, exist_ok=True)
+            peft_lm.save_pretrained(str(ckpt_d), selected_adapters=["mega_v4_base"])
+            torch.save({"emb": wrapper.speech_emb.state_dict(), "head": wrapper.speech_head.state_dict()}, ckpt_d / "speech_head.pt")
+            print(f"  [v4-MegaBase] checkpoint saved -> {ckpt_d}", flush=True)
+
         print(f"[v4-Mega] Pretraining 5-source Mega-S2ST v4 ({args.base_steps} steps, eff_bs=32)...", flush=True)
-        train_qwen_speech(wrapper, train_examples, lr=2.5e-4, batch_size=4, grad_accum=8, max_steps=args.base_steps, label="v4-MegaBase")
+        train_qwen_speech(
+            wrapper,
+            train_examples,
+            lr=3.0e-4,
+            batch_size=8,
+            grad_accum=4,
+            max_steps=args.base_steps,
+            label="v4-MegaBase",
+            save_every=200,
+            save_fn=_save_base,
+        )
         base_dir.mkdir(parents=True, exist_ok=True)
         peft_lm.save_pretrained(str(base_dir), selected_adapters=["mega_v4_base"])
         torch.save({"emb": wrapper.speech_emb.state_dict(), "head": wrapper.speech_head.state_dict()}, base_dir / "speech_head.pt")
@@ -430,6 +451,9 @@ def main() -> int:
     wav_root.mkdir(parents=True, exist_ok=True)
 
     for iso in eval_isos:
+        if (args.out_dir / f"v4_eval_{iso}.json").is_file():
+            print(f"[v4-Mega] Skipping cached {iso} (already synthesized)", flush=True)
+            continue
         print(f"\n[v4-Mega] === 1-Book Luke Adaptation & Blind Holdout for [{iso}] ===", flush=True)
         vmap = held_enc[iso]["verses"]
         luke_rows = [v for v in vmap.values() if v["book"] == "LUK" and v["vref"] in eng_text_by_vref and len(v["bpe"]) >= 2]
@@ -469,7 +493,7 @@ def main() -> int:
             for v in luke_rows
         ]
         peft_lm.config.use_cache = False
-        train_qwen_speech(wrapper, luke_examples, lr=1.5e-4, batch_size=4, grad_accum=8, max_steps=args.luke_steps, label=f"v4-Luke-{iso}")
+        train_qwen_speech(wrapper, luke_examples, lr=1.8e-4, batch_size=8, grad_accum=4, max_steps=args.luke_steps, label=f"v4-Luke-{iso}")
         wrapper.eval()
 
         luke_emb_sd = {k: v.detach().cpu().clone() for k, v in wrapper.speech_emb.state_dict().items()}
