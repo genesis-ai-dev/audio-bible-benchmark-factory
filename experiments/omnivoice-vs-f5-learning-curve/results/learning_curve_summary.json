@@ -1,0 +1,422 @@
+{
+  "languages": {
+    "btt": {
+      "name": "Bete-Bendi (Nigeria)",
+      "script": "Latin",
+      "source": "Bible Brain Public Domain (BTTPDTN1DA)",
+      "budgets": {
+        "10m": {
+          "n_verses": 64,
+          "total_minutes": 10.16
+        },
+        "30m": {
+          "n_verses": 172,
+          "total_minutes": 30.08
+        },
+        "60m": {
+          "n_verses": 328,
+          "total_minutes": 60.09
+        },
+        "full_luke": {
+          "n_verses": 1106,
+          "total_minutes": 198.15
+        }
+      },
+      "tracks": {
+        "human_gt": {
+          "track_id": "human_gt",
+          "model": "human",
+          "budget": "gt",
+          "label": "Human Studio GT",
+          "train_wall_s": 0.0,
+          "rtf": 0.0,
+          "mean_chrf_vs_gold": 60.48,
+          "ci95_chrf_vs_gold": [
+            49.35,
+            69.71
+          ],
+          "mean_chrf_vs_human": 100.0,
+          "mean_ecapa_sim": 0.6461,
+          "mean_gates_passed": 6.3
+        },
+        "omnivoice_0m": {
+          "track_id": "omnivoice_0m",
+          "model": "omnivoice",
+          "budget": "0m",
+          "label": "OmniVoice (0m)",
+          "train_wall_s": 0.0,
+          "rtf": 0.0611,
+          "mean_chrf_vs_gold": 58.2,
+          "ci95_chrf_vs_gold": [
+            55.5,
+            60.69
+          ],
+          "mean_chrf_vs_human": 58.7,
+          "mean_ecapa_sim": 0.7426,
+          "mean_gates_passed": 6.55
+        },
+        "omnivoice_10m": {
+          "track_id": "omnivoice_10m",
+          "model": "omnivoice",
+          "budget": "10m",
+          "label": "OmniVoice (10m)",
+          "train_wall_s": 43.63,
+          "rtf": 0.0614,
+          "mean_chrf_vs_gold": 59.47,
+          "ci95_chrf_vs_gold": [
+            57.53,
+            61.52
+          ],
+          "mean_chrf_vs_human": 59.71,
+          "mean_ecapa_sim": 0.7496,
+          "mean_gates_passed": 6.6
+        },
+        "omnivoice_30m": {
+          "track_id": "omnivoice_30m",
+          "model": "omnivoice",
+          "budget": "30m",
+          "label": "OmniVoice (30m)",
+          "train_wall_s": 79.95,
+          "rtf": 0.062,
+          "mean_chrf_vs_gold": 65.14,
+          "ci95_chrf_vs_gold": [
+            62.05,
+            68.18
+          ],
+          "mean_chrf_vs_human": 66.01,
+          "mean_ecapa_sim": 0.7282,
+          "mean_gates_passed": 6.75
+        },
+        "omnivoice_60m": {
+          "track_id": "omnivoice_60m",
+          "model": "omnivoice",
+          "budget": "60m",
+          "label": "OmniVoice (60m)",
+          "train_wall_s": 241.38,
+          "rtf": 0.063,
+          "mean_chrf_vs_gold": 66.1,
+          "ci95_chrf_vs_gold": [
+            62.63,
+            69.54
+          ],
+          "mean_chrf_vs_human": 66.85,
+          "mean_ecapa_sim": 0.7263,
+          "mean_gates_passed": 6.55
+        },
+        "omnivoice_full_luke": {
+          "track_id": "omnivoice_full_luke",
+          "model": "omnivoice",
+          "budget": "full_luke",
+          "label": "OmniVoice (full_luke)",
+          "train_wall_s": 485.25,
+          "rtf": 0.0616,
+          "mean_chrf_vs_gold": 70.34,
+          "ci95_chrf_vs_gold": [
+            67.59,
+            73.1
+          ],
+          "mean_chrf_vs_human": 70.32,
+          "mean_ecapa_sim": 0.7298,
+          "mean_gates_passed": 6.75
+        },
+        "f5tts_0m": {
+          "track_id": "f5tts_0m",
+          "model": "f5tts",
+          "budget": "0m",
+          "label": "F5-TTS (0m)",
+          "train_wall_s": 0.0,
+          "rtf": 0.0648,
+          "mean_chrf_vs_gold": 28.55,
+          "ci95_chrf_vs_gold": [
+            25.56,
+            31.59
+          ],
+          "mean_chrf_vs_human": 28.96,
+          "mean_ecapa_sim": 0.7176,
+          "mean_gates_passed": 5.4
+        },
+        "f5tts_10m": {
+          "track_id": "f5tts_10m",
+          "model": "f5tts",
+          "budget": "10m",
+          "label": "F5-TTS (10m)",
+          "train_wall_s": 768.43,
+          "rtf": 0.0639,
+          "mean_chrf_vs_gold": 60.94,
+          "ci95_chrf_vs_gold": [
+            57.77,
+            64.13
+          ],
+          "mean_chrf_vs_human": 61.41,
+          "mean_ecapa_sim": 0.762,
+          "mean_gates_passed": 6.7
+        },
+        "f5tts_30m": {
+          "track_id": "f5tts_30m",
+          "model": "f5tts",
+          "budget": "30m",
+          "label": "F5-TTS (30m)",
+          "train_wall_s": 1120.78,
+          "rtf": 0.0642,
+          "mean_chrf_vs_gold": 60.43,
+          "ci95_chrf_vs_gold": [
+            57.68,
+            63.26
+          ],
+          "mean_chrf_vs_human": 62.28,
+          "mean_ecapa_sim": 0.7655,
+          "mean_gates_passed": 6.75
+        },
+        "f5tts_60m": {
+          "track_id": "f5tts_60m",
+          "model": "f5tts",
+          "budget": "60m",
+          "label": "F5-TTS (60m)",
+          "train_wall_s": 1492.35,
+          "rtf": 0.0644,
+          "mean_chrf_vs_gold": 66.07,
+          "ci95_chrf_vs_gold": [
+            63.57,
+            68.66
+          ],
+          "mean_chrf_vs_human": 67.77,
+          "mean_ecapa_sim": 0.7738,
+          "mean_gates_passed": 6.65
+        },
+        "f5tts_full_luke": {
+          "track_id": "f5tts_full_luke",
+          "model": "f5tts",
+          "budget": "full_luke",
+          "label": "F5-TTS (full_luke)",
+          "train_wall_s": 3540.09,
+          "rtf": 0.0639,
+          "mean_chrf_vs_gold": 69.53,
+          "ci95_chrf_vs_gold": [
+            67.09,
+            71.78
+          ],
+          "mean_chrf_vs_human": 69.98,
+          "mean_ecapa_sim": 0.7732,
+          "mean_gates_passed": 6.7
+        }
+      }
+    },
+    "gbk": {
+      "name": "Gaddi (India)",
+      "script": "Devanagari",
+      "source": "Snow Mountain (CC BY-SA 4.0, Davar TLF overlap)",
+      "budgets": {
+        "10m": {
+          "n_verses": 81,
+          "total_minutes": 10.15
+        },
+        "30m": {
+          "n_verses": 211,
+          "total_minutes": 30.13
+        },
+        "60m": {
+          "n_verses": 404,
+          "total_minutes": 60.04
+        },
+        "full_luke": {
+          "n_verses": 1098,
+          "total_minutes": 157.85
+        }
+      },
+      "tracks": {
+        "human_gt": {
+          "track_id": "human_gt",
+          "model": "human",
+          "budget": "gt",
+          "label": "Human Studio GT",
+          "train_wall_s": 0.0,
+          "rtf": 0.0,
+          "mean_chrf_vs_gold": 86.42,
+          "ci95_chrf_vs_gold": [
+            82.07,
+            90.47
+          ],
+          "mean_chrf_vs_human": 100.0,
+          "mean_ecapa_sim": 0.8607,
+          "mean_gates_passed": 6.55
+        },
+        "omnivoice_0m": {
+          "track_id": "omnivoice_0m",
+          "model": "omnivoice",
+          "budget": "0m",
+          "label": "OmniVoice (0m)",
+          "train_wall_s": 0.0,
+          "rtf": 0.0789,
+          "mean_chrf_vs_gold": 82.17,
+          "ci95_chrf_vs_gold": [
+            78.31,
+            86.15
+          ],
+          "mean_chrf_vs_human": 81.12,
+          "mean_ecapa_sim": 0.8134,
+          "mean_gates_passed": 6.1
+        },
+        "omnivoice_10m": {
+          "track_id": "omnivoice_10m",
+          "model": "omnivoice",
+          "budget": "10m",
+          "label": "OmniVoice (10m)",
+          "train_wall_s": 43.13,
+          "rtf": 0.0785,
+          "mean_chrf_vs_gold": 83.62,
+          "ci95_chrf_vs_gold": [
+            80.13,
+            87.4
+          ],
+          "mean_chrf_vs_human": 82.19,
+          "mean_ecapa_sim": 0.8311,
+          "mean_gates_passed": 6.25
+        },
+        "omnivoice_30m": {
+          "track_id": "omnivoice_30m",
+          "model": "omnivoice",
+          "budget": "30m",
+          "label": "OmniVoice (30m)",
+          "train_wall_s": 82.51,
+          "rtf": 0.0774,
+          "mean_chrf_vs_gold": 86.41,
+          "ci95_chrf_vs_gold": [
+            82.89,
+            90.09
+          ],
+          "mean_chrf_vs_human": 84.16,
+          "mean_ecapa_sim": 0.8365,
+          "mean_gates_passed": 6.55
+        },
+        "omnivoice_60m": {
+          "track_id": "omnivoice_60m",
+          "model": "omnivoice",
+          "budget": "60m",
+          "label": "OmniVoice (60m)",
+          "train_wall_s": 241.02,
+          "rtf": 0.0791,
+          "mean_chrf_vs_gold": 85.48,
+          "ci95_chrf_vs_gold": [
+            81.52,
+            89.05
+          ],
+          "mean_chrf_vs_human": 84.76,
+          "mean_ecapa_sim": 0.8412,
+          "mean_gates_passed": 6.6
+        },
+        "omnivoice_full_luke": {
+          "track_id": "omnivoice_full_luke",
+          "model": "omnivoice",
+          "budget": "full_luke",
+          "label": "OmniVoice (full_luke)",
+          "train_wall_s": 483.71,
+          "rtf": 0.0821,
+          "mean_chrf_vs_gold": 86.98,
+          "ci95_chrf_vs_gold": [
+            83.25,
+            90.67
+          ],
+          "mean_chrf_vs_human": 86.75,
+          "mean_ecapa_sim": 0.8267,
+          "mean_gates_passed": 6.45
+        },
+        "omnivoice_0m_dgo_hint": {
+          "track_id": "omnivoice_0m_dgo_hint",
+          "model": "omnivoice_hint",
+          "budget": "0m_dgo_hint",
+          "label": "OmniVoice (0m, lang='dgo')",
+          "train_wall_s": 0.0,
+          "rtf": 0.081,
+          "mean_chrf_vs_gold": 79.62,
+          "ci95_chrf_vs_gold": [
+            75.02,
+            83.85
+          ],
+          "mean_chrf_vs_human": 78.69,
+          "mean_ecapa_sim": 0.8135,
+          "mean_gates_passed": 6.1
+        },
+        "f5tts_0m": {
+          "track_id": "f5tts_0m",
+          "model": "f5tts",
+          "budget": "0m",
+          "label": "F5-TTS (0m)",
+          "train_wall_s": 0.0,
+          "rtf": 0.066,
+          "mean_chrf_vs_gold": 29.17,
+          "ci95_chrf_vs_gold": [
+            25.81,
+            32.5
+          ],
+          "mean_chrf_vs_human": 28.72,
+          "mean_ecapa_sim": 0.7475,
+          "mean_gates_passed": 4.85
+        },
+        "f5tts_10m": {
+          "track_id": "f5tts_10m",
+          "model": "f5tts",
+          "budget": "10m",
+          "label": "F5-TTS (10m)",
+          "train_wall_s": 752.31,
+          "rtf": 0.0651,
+          "mean_chrf_vs_gold": 70.54,
+          "ci95_chrf_vs_gold": [
+            64.69,
+            75.82
+          ],
+          "mean_chrf_vs_human": 70.37,
+          "mean_ecapa_sim": 0.8536,
+          "mean_gates_passed": 6.65
+        },
+        "f5tts_30m": {
+          "track_id": "f5tts_30m",
+          "model": "f5tts",
+          "budget": "30m",
+          "label": "F5-TTS (30m)",
+          "train_wall_s": 1080.47,
+          "rtf": 0.0648,
+          "mean_chrf_vs_gold": 76.31,
+          "ci95_chrf_vs_gold": [
+            71.69,
+            80.69
+          ],
+          "mean_chrf_vs_human": 76.02,
+          "mean_ecapa_sim": 0.8662,
+          "mean_gates_passed": 6.75
+        },
+        "f5tts_60m": {
+          "track_id": "f5tts_60m",
+          "model": "f5tts",
+          "budget": "60m",
+          "label": "F5-TTS (60m)",
+          "train_wall_s": 1366.2,
+          "rtf": 0.0647,
+          "mean_chrf_vs_gold": 77.6,
+          "ci95_chrf_vs_gold": [
+            73.58,
+            81.71
+          ],
+          "mean_chrf_vs_human": 78.66,
+          "mean_ecapa_sim": 0.8663,
+          "mean_gates_passed": 6.85
+        },
+        "f5tts_full_luke": {
+          "track_id": "f5tts_full_luke",
+          "model": "f5tts",
+          "budget": "full_luke",
+          "label": "F5-TTS (full_luke)",
+          "train_wall_s": 2679.0,
+          "rtf": 0.0757,
+          "mean_chrf_vs_gold": 79.04,
+          "ci95_chrf_vs_gold": [
+            75.48,
+            82.29
+          ],
+          "mean_chrf_vs_human": 80.18,
+          "mean_ecapa_sim": 0.8626,
+          "mean_gates_passed": 6.75
+        }
+      }
+    }
+  }
+}
