@@ -17,6 +17,7 @@ from audiofactory.datacommons import (
     parse_dataset_ref,
 )
 from audiofactory.metrics import (
+    _chrf_fallback,
     cer,
     chrf,
     duration_isomorphism_scores,
@@ -139,6 +140,10 @@ def test_metrics_and_duration_isomorphism() -> None:
     assert cer("hello world", "hello world") == 0.0
     assert wer("hello world", "hello earth") == pytest.approx(0.5)
     assert chrf("hello world", "hello world") == pytest.approx(100.0)
+    # Fallback must match sacrebleu.sentence_chrf (whitespace-stripped char n-grams)
+    assert _chrf_fallback("in the beginning god created", "in beginning the god made") == pytest.approx(
+        chrf("in the beginning god created", "in beginning the god made"), abs=0.05
+    )
 
     # Clean proportional durations with one extreme corrupted outlier at index 4
     anc = [5.0, 8.0, 6.0, 10.0, 7.0, 9.0, 5.5, 11.0]

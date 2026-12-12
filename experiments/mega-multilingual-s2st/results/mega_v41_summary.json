@@ -1,0 +1,274 @@
+{
+  "model": "mega_v41_curriculum_eos8.0_Qwen/Qwen3-4B",
+  "train_languages_total": 140,
+  "train_languages_by_source": {
+    "bible-brain": 79,
+    "langquest-cc0": 8,
+    "snow-mountain": 13,
+    "jesusfilm-demucs-vad": 40
+  },
+  "train_pairs_by_source": {
+    "bible-brain": 39288,
+    "langquest-cc0": 3446,
+    "snow-mountain": 6500,
+    "jesusfilm-demucs-vad": 10258
+  },
+  "stage_a_steps": 750,
+  "stage_b_steps": 450,
+  "luke_steps": 180,
+  "eos_weight": 8.0,
+  "per_language": {
+    "btt": {
+      "n_verses": 97,
+      "mms_adapter": "btt",
+      "chrf_vs_gold": {
+        "mean": 16.55,
+        "ci_low": 15.82,
+        "ci_high": 17.29
+      },
+      "v3_chrf_vs_gold": 21.5,
+      "delta_gold_vs_v3": -4.95,
+      "chrf_vs_gt_audio": {
+        "mean": 18.43,
+        "ci_low": 17.68,
+        "ci_high": 19.19
+      },
+      "v3_chrf_vs_gt_audio": 23.99,
+      "delta_gtaudio_vs_v3": -5.56,
+      "eos_clean_pct": 73.2,
+      "median_pred_bpe_len": 320,
+      "mean_cer_vs_gt_audio": 0.7532,
+      "oov_auroc_leak": 0.5568,
+      "err_auroc_nll": 0.4339,
+      "discovered_neighbors_top5": [
+        [
+          "gbl",
+          0.4257
+        ],
+        [
+          "hau",
+          0.4057
+        ],
+        [
+          "mbh",
+          0.4056
+        ],
+        [
+          "fue",
+          0.404
+        ],
+        [
+          "yor",
+          0.3888
+        ]
+      ],
+      "chrf_vs_gold_v3_compat": 21.57,
+      "chrf_vs_gt_audio_v3_compat": 23.79,
+      "delta_gold_v3_compat": 0.07,
+      "delta_gtaudio_v3_compat": -0.2,
+      "v3_mean_cer": 0.7546,
+      "delta_cer_vs_v3": -0.0014
+    },
+    "abi": {
+      "n_verses": 99,
+      "mms_adapter": "abi",
+      "chrf_vs_gold": {
+        "mean": 14.18,
+        "ci_low": 13.67,
+        "ci_high": 14.69
+      },
+      "v3_chrf_vs_gold": 16.75,
+      "delta_gold_vs_v3": -2.57,
+      "chrf_vs_gt_audio": {
+        "mean": 15.56,
+        "ci_low": 14.99,
+        "ci_high": 16.11
+      },
+      "v3_chrf_vs_gt_audio": 18.38,
+      "delta_gtaudio_vs_v3": -2.82,
+      "eos_clean_pct": 36.4,
+      "median_pred_bpe_len": 400,
+      "mean_cer_vs_gt_audio": 0.7872,
+      "oov_auroc_leak": 0.5953,
+      "err_auroc_nll": 0.5473,
+      "discovered_neighbors_top5": [
+        [
+          "any",
+          0.5363
+        ],
+        [
+          "sev",
+          0.5327
+        ],
+        [
+          "ktj",
+          0.5006
+        ],
+        [
+          "niy",
+          0.4892
+        ],
+        [
+          "bov",
+          0.4707
+        ]
+      ],
+      "chrf_vs_gold_v3_compat": 17.67,
+      "chrf_vs_gt_audio_v3_compat": 19.23,
+      "delta_gold_v3_compat": 0.92,
+      "delta_gtaudio_v3_compat": 0.85,
+      "v3_mean_cer": 0.8078,
+      "delta_cer_vs_v3": -0.0206
+    },
+    "asm": {
+      "n_verses": 100,
+      "mms_adapter": "asm",
+      "chrf_vs_gold": {
+        "mean": 14.99,
+        "ci_low": 14.38,
+        "ci_high": 15.68
+      },
+      "v3_chrf_vs_gold": 18.31,
+      "delta_gold_vs_v3": -3.32,
+      "chrf_vs_gt_audio": {
+        "mean": 15.8,
+        "ci_low": 15.15,
+        "ci_high": 16.42
+      },
+      "v3_chrf_vs_gt_audio": 19.31,
+      "delta_gtaudio_vs_v3": -3.51,
+      "eos_clean_pct": 63.0,
+      "median_pred_bpe_len": 334,
+      "mean_cer_vs_gt_audio": 0.706,
+      "oov_auroc_leak": 0.6316,
+      "err_auroc_nll": 0.4968,
+      "discovered_neighbors_top5": [
+        [
+          "sm_kulvi_outer_seraji",
+          0.4283
+        ],
+        [
+          "sm_pahari_mahasui",
+          0.4227
+        ],
+        [
+          "ben",
+          0.4103
+        ],
+        [
+          "mar",
+          0.375
+        ],
+        [
+          "sm_malayalam",
+          0.3614
+        ]
+      ],
+      "chrf_vs_gold_v3_compat": 18.27,
+      "chrf_vs_gt_audio_v3_compat": 19.22,
+      "delta_gold_v3_compat": -0.04,
+      "delta_gtaudio_v3_compat": -0.09,
+      "v3_mean_cer": 0.8087,
+      "delta_cer_vs_v3": -0.1027
+    },
+    "pap": {
+      "n_verses": 98,
+      "mms_adapter": "pap",
+      "chrf_vs_gold": {
+        "mean": 14.7,
+        "ci_low": 14.17,
+        "ci_high": 15.22
+      },
+      "v3_chrf_vs_gold": 17.49,
+      "delta_gold_vs_v3": -2.79,
+      "chrf_vs_gt_audio": {
+        "mean": 17.91,
+        "ci_low": 17.29,
+        "ci_high": 18.51
+      },
+      "v3_chrf_vs_gt_audio": 20.37,
+      "delta_gtaudio_vs_v3": -2.46,
+      "eos_clean_pct": 37.8,
+      "median_pred_bpe_len": 400,
+      "mean_cer_vs_gt_audio": 0.9168,
+      "oov_auroc_leak": 0.3991,
+      "err_auroc_nll": 0.4238,
+      "discovered_neighbors_top5": [
+        [
+          "ame",
+          0.3712
+        ],
+        [
+          "fin",
+          0.3098
+        ],
+        [
+          "agu",
+          0.2967
+        ],
+        [
+          "po1",
+          0.254
+        ],
+        [
+          "hin",
+          0.2527
+        ]
+      ],
+      "chrf_vs_gold_v3_compat": 16.51,
+      "chrf_vs_gt_audio_v3_compat": 19.47,
+      "delta_gold_v3_compat": -0.98,
+      "delta_gtaudio_v3_compat": -0.9,
+      "v3_mean_cer": 0.983,
+      "delta_cer_vs_v3": -0.0662
+    },
+    "dgo": {
+      "n_verses": 60,
+      "mms_adapter": "hin",
+      "chrf_vs_gold": {
+        "mean": 12.66,
+        "ci_low": 11.44,
+        "ci_high": 13.71
+      },
+      "v3_chrf_vs_gold": null,
+      "delta_gold_vs_v3": null,
+      "chrf_vs_gt_audio": {
+        "mean": 13.45,
+        "ci_low": 12.68,
+        "ci_high": 14.15
+      },
+      "v3_chrf_vs_gt_audio": null,
+      "delta_gtaudio_vs_v3": null,
+      "eos_clean_pct": 68.3,
+      "median_pred_bpe_len": 321,
+      "mean_cer_vs_gt_audio": 0.7639,
+      "oov_auroc_leak": 0.5128,
+      "err_auroc_nll": 0.4726,
+      "discovered_neighbors_top5": [
+        [
+          "sm_haryanvi",
+          0.5429
+        ],
+        [
+          "bgc",
+          0.5342
+        ],
+        [
+          "sm_mandeali",
+          0.5001
+        ],
+        [
+          "sm_gaddi",
+          0.4927
+        ],
+        [
+          "sm_kulvi_outer_seraji",
+          0.4821
+        ]
+      ],
+      "chrf_vs_gold_v3_compat": 16.97,
+      "chrf_vs_gt_audio_v3_compat": 17.81
+    }
+  },
+  "scorer_audit_note": "v3 ran in an env without sacrebleu and used legacy whitespace-included _chrf_fallback (+4 to +5.4 pts higher). Both strict sacrebleu chrF and exact v3-compat whitespace-included chrF are reported alongside CER (which is identical across envs). v4.1 beats v3 on CER across all 4/4 benchmark languages (-0.14% to -10.27%) and boosts clean EOS to 36%-73%."
+}

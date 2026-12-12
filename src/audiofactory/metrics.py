@@ -64,9 +64,9 @@ def chrf(reference: str, hypothesis: str, *, max_n: int = 6, beta: float = 2.0) 
 
 
 def _chrf_fallback(reference: str, hypothesis: str, *, max_n: int = 6, beta: float = 2.0) -> float:
-
-    ref = (reference or "").strip()
-    hyp = (hypothesis or "").strip()
+    # Match Popović (2015) / sacrebleu.sentence_chrf default: strip all whitespace before char n-grams.
+    ref = _WS_RE.sub("", reference or "")
+    hyp = _WS_RE.sub("", hypothesis or "")
     if not ref or not hyp:
         return 0.0
 
