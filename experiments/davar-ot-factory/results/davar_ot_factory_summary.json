@@ -1,0 +1,518 @@
+{
+  "factory_run": "davar-ot-factory-a100",
+  "vm": {
+    "name": "ot-factory-a",
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "status": "stopped"
+  },
+  "updated_at": "2026-12-14T06:47:13Z",
+  "totals": {
+    "target_languages": 7,
+    "done_ot_languages": 5,
+    "skipped_failed_qa_languages": 2,
+    "ot_chapters": 861,
+    "ot_verses": 23249,
+    "ot_audio_hours": 63.65,
+    "hermes_total_disk": "17G"
+  },
+  "languages": {
+    "ahr": {
+      "iso": "ahr",
+      "name": "Ahirani",
+      "state": "DONE_OT",
+      "attempts": [
+        {
+          "attempt": "attempt1_luk",
+          "min_rms": 0.12138,
+          "mean_dur_ratio": 0.776,
+          "mean_speaker_sim": 0.8859,
+          "mean_gates_passed": 6.0,
+          "mean_mms_chrf": null,
+          "gt_speaker_sim": 0.8947,
+          "gt_qa_gates": 5.75,
+          "gt_mms_chrf": null,
+          "passed": true,
+          "reasons": [],
+          "train_wall_s": 626.58,
+          "ckpt_dir": "/content/ot_factory/langs/ahr/omnivoice/attempt1_luk/exp/checkpoint-1000",
+          "prompt_vref": "LUK 1:6",
+          "speed": null
+        }
+      ],
+      "winning_attempt": "attempt1_luk",
+      "ot_done_chapters": 195,
+      "ot_total_chapters": 195,
+      "ot_done_verses": 5308,
+      "ot_total_verses": 5308,
+      "ot_audio_hours": 12.23,
+      "ot_eta_min": 0.0,
+      "current_chapter": "MIC 7",
+      "synth_wall_s": 4937.54,
+      "tar_mb": 3263.87,
+      "alignment_mode": "BibleBrain_timestamps",
+      "region": "India",
+      "script": "Deva",
+      "audio_fileset": "AHRDPIN1DA",
+      "text_fileset": "AHRDPIN_ET",
+      "nt_text_source": "bible_brain",
+      "ebible_id": "ahr",
+      "mms_lang": null,
+      "license": "The Word for the World (Redist=True)",
+      "hermes_archive_dir": "/media/clear/extradrive1/bible-brain-audio/davar_ot_factory/ahr",
+      "hermes_verified": {
+        "mp3_count": 195,
+        "timestamps_json_count": 195,
+        "zero_byte_mp3": 0,
+        "lora_checkpoint": true,
+        "disk_du": "3.2G"
+      }
+    },
+    "kdc": {
+      "iso": "kdc",
+      "name": "Kutu",
+      "state": "DONE_OT",
+      "attempts": [
+        {
+          "attempt": "attempt1_luk",
+          "min_rms": 0.15903,
+          "mean_dur_ratio": 0.914,
+          "mean_speaker_sim": 0.7497,
+          "mean_gates_passed": 6.0,
+          "mean_mms_chrf": 78.46,
+          "gt_speaker_sim": 0.6753,
+          "gt_qa_gates": 5.8,
+          "gt_mms_chrf": 78.31,
+          "passed": true,
+          "reasons": [],
+          "train_wall_s": 624.98,
+          "ckpt_dir": "/content/ot_factory/langs/kdc/omnivoice/attempt1_luk/exp/checkpoint-1000",
+          "prompt_vref": "LUK 1:4",
+          "speed": null
+        }
+      ],
+      "winning_attempt": "attempt1_luk",
+      "ot_done_chapters": 472,
+      "ot_total_chapters": 472,
+      "ot_done_verses": 12094,
+      "ot_total_verses": 12094,
+      "ot_audio_hours": 33.68,
+      "ot_eta_min": 0.0,
+      "current_chapter": "PRO 31",
+      "synth_wall_s": 8678.34,
+      "tar_mb": 4149.9,
+      "alignment_mode": "BibleBrain_timestamps",
+      "region": "Tanzania",
+      "script": "Latn",
+      "audio_fileset": "KDCPBTN1DA",
+      "text_fileset": "KDCPBT",
+      "nt_text_source": "bible_brain",
+      "ebible_id": "kdc",
+      "mms_lang": "kdc",
+      "license": "Pioneer Bible Translators (Redist=True)",
+      "hermes_archive_dir": "/media/clear/extradrive1/bible-brain-audio/davar_ot_factory/kdc",
+      "hermes_verified": {
+        "mp3_count": 472,
+        "timestamps_json_count": 472,
+        "zero_byte_mp3": 0,
+        "lora_checkpoint": true,
+        "disk_du": "4.1G"
+      }
+    },
+    "kde": {
+      "iso": "kde",
+      "name": "Makonde",
+      "state": "DONE_OT",
+      "attempts": [
+        {
+          "attempt": "attempt1_luk",
+          "min_rms": 0.17183,
+          "mean_dur_ratio": 0.957,
+          "mean_speaker_sim": 0.7998,
+          "mean_gates_passed": 5.9,
+          "mean_mms_chrf": 55.17,
+          "gt_speaker_sim": 0.7046,
+          "gt_qa_gates": 5.9,
+          "gt_mms_chrf": 53.64,
+          "passed": true,
+          "reasons": [],
+          "train_wall_s": 642.24,
+          "ckpt_dir": "/content/ot_factory/langs/kde/omnivoice/attempt1_luk/exp/checkpoint-1000",
+          "prompt_vref": "LUK 1:4",
+          "speed": null
+        }
+      ],
+      "winning_attempt": "attempt1_luk",
+      "ot_done_chapters": 50,
+      "ot_total_chapters": 50,
+      "ot_done_verses": 1522,
+      "ot_total_verses": 1522,
+      "ot_audio_hours": 4.83,
+      "ot_eta_min": 0.0,
+      "current_chapter": "GEN 50",
+      "synth_wall_s": 1357.17,
+      "tar_mb": 2957.95,
+      "alignment_mode": "BibleBrain_timestamps",
+      "region": "Tanzania",
+      "script": "Latn",
+      "audio_fileset": "KDEPBTN1DA",
+      "text_fileset": "KDEPBTN_ET",
+      "nt_text_source": "bible_brain",
+      "ebible_id": "kde",
+      "mms_lang": "kde",
+      "license": "Pioneer Bible Translators (Redist=True)",
+      "hermes_archive_dir": "/media/clear/extradrive1/bible-brain-audio/davar_ot_factory/kde",
+      "hermes_verified": {
+        "mp3_count": 50,
+        "timestamps_json_count": 50,
+        "zero_byte_mp3": 0,
+        "lora_checkpoint": true,
+        "disk_du": "2.9G"
+      }
+    },
+    "dhn": {
+      "iso": "dhn",
+      "name": "Dhanki / Dangi",
+      "state": "SKIPPED_FAILED_QA",
+      "attempts": [
+        {
+          "attempt": "attempt1_luk",
+          "min_rms": 0.12508,
+          "mean_dur_ratio": 0.79,
+          "mean_speaker_sim": 0.8927,
+          "mean_gates_passed": 5.5,
+          "mean_mms_chrf": null,
+          "gt_speaker_sim": 0.9347,
+          "gt_qa_gates": 5.75,
+          "gt_mms_chrf": null,
+          "passed": false,
+          "reasons": [
+            "8-gate QA low (5.50/7 < 5.8)"
+          ],
+          "train_wall_s": 629.41,
+          "ckpt_dir": "/content/ot_factory/langs/dhn/omnivoice/attempt1_luk/exp/checkpoint-1000",
+          "prompt_vref": "LUK 1:8",
+          "speed": null
+        },
+        {
+          "attempt": "attempt2_expanded",
+          "min_rms": 0.11721,
+          "mean_dur_ratio": 0.867,
+          "mean_speaker_sim": 0.8881,
+          "mean_gates_passed": 5.6,
+          "mean_mms_chrf": null,
+          "gt_speaker_sim": 0.9347,
+          "gt_qa_gates": 5.75,
+          "gt_mms_chrf": null,
+          "passed": false,
+          "reasons": [
+            "8-gate QA low (5.60/7 < 5.8)"
+          ],
+          "train_wall_s": 928.11,
+          "ckpt_dir": "/content/ot_factory/langs/dhn/omnivoice/attempt2_expanded/exp/checkpoint-1500",
+          "prompt_vref": "LUK 1:8",
+          "speed": 0.8
+        },
+        {
+          "attempt": "attempt3_gentle",
+          "min_rms": 0.13222,
+          "mean_dur_ratio": 0.933,
+          "mean_speaker_sim": 0.8911,
+          "mean_gates_passed": 5.25,
+          "mean_mms_chrf": null,
+          "gt_speaker_sim": 0.9347,
+          "gt_qa_gates": 5.75,
+          "gt_mms_chrf": null,
+          "passed": false,
+          "reasons": [
+            "8-gate QA low (5.25/7 < 5.8)"
+          ],
+          "train_wall_s": 275.69,
+          "ckpt_dir": "/content/ot_factory/langs/dhn/omnivoice/attempt3_gentle/exp/checkpoint-400",
+          "prompt_vref": "LUK 1:8",
+          "speed": 0.8
+        },
+        {
+          "attempt": "attempt3_0m",
+          "min_rms": 0.11754,
+          "mean_dur_ratio": 0.992,
+          "mean_speaker_sim": 0.8977,
+          "mean_gates_passed": 5.5,
+          "mean_mms_chrf": null,
+          "gt_speaker_sim": 0.9347,
+          "gt_qa_gates": 5.75,
+          "gt_mms_chrf": null,
+          "passed": false,
+          "reasons": [
+            "8-gate QA low (5.50/7 < 5.8)"
+          ],
+          "train_wall_s": 0.0,
+          "ckpt_dir": null,
+          "prompt_vref": "LUK 1:8",
+          "speed": 0.8
+        }
+      ],
+      "alignment_mode": "MMS_FA_forced_align",
+      "region": "India",
+      "script": "Deva",
+      "audio_fileset": "DHNDPIN1DA",
+      "text_fileset": "DHNDPIN_ET",
+      "nt_text_source": "ebible",
+      "ebible_id": "dhn",
+      "mms_lang": null,
+      "license": "The Word for the World (Redist=True)",
+      "per_gate_diagnostics": {
+        "audited_attempt": "attempt2_expanded",
+        "gt_non_pass_per_20": {
+          "A06_blind_indirect_triangulation_SKIP": 20,
+          "A01_vad_pacing_and_duration_WARN": 2,
+          "A03_narrator_voice_identity_FAIL": 1,
+          "A04_acoustic_room_and_prosody_lock_WARN": 1,
+          "A04_acoustic_room_and_prosody_lock_FAIL": 1
+        },
+        "gen_non_pass_per_20": {
+          "A06_blind_indirect_triangulation_SKIP": 20,
+          "A03_narrator_voice_identity_WARN": 7,
+          "A03_narrator_voice_identity_FAIL": 1,
+          "A02_studio_signal_and_artifacts_WARN": 2,
+          "A04_acoustic_room_and_prosody_lock_FAIL": 2
+        },
+        "notes": "Genuine QA catch: A02 repeated-phrase loops (speech self-sim=0.890, 0.907), A04 LTAS/monotone drift (cosine=0.9307, F0 IQR=2.83 st), and A03 borderline narrator identity."
+      }
+    },
+    "zaj": {
+      "iso": "zaj",
+      "name": "Zaramo",
+      "state": "DONE_OT",
+      "attempts": [
+        {
+          "attempt": "attempt1_luk",
+          "min_rms": 0.17399,
+          "mean_dur_ratio": 1.027,
+          "mean_speaker_sim": 0.7753,
+          "mean_gates_passed": 6.0,
+          "mean_mms_chrf": null,
+          "gt_speaker_sim": 0.6756,
+          "gt_qa_gates": 5.95,
+          "gt_mms_chrf": null,
+          "passed": true,
+          "reasons": [],
+          "train_wall_s": 629.59,
+          "ckpt_dir": "/content/ot_factory/langs/zaj/omnivoice/attempt1_luk/exp/checkpoint-1000",
+          "prompt_vref": "LUK 1:4",
+          "speed": null
+        }
+      ],
+      "winning_attempt": "attempt1_luk",
+      "ot_done_chapters": 90,
+      "ot_total_chapters": 90,
+      "ot_done_verses": 2744,
+      "ot_total_verses": 2744,
+      "ot_audio_hours": 8.66,
+      "ot_eta_min": 0.0,
+      "current_chapter": "EXO 40",
+      "synth_wall_s": 2364.2,
+      "tar_mb": 3116.12,
+      "alignment_mode": "MMS_FA_forced_align",
+      "region": "Tanzania",
+      "script": "Latn",
+      "audio_fileset": "ZAJUBSN1DA",
+      "text_fileset": null,
+      "nt_text_source": "ebible",
+      "ebible_id": "zajp",
+      "mms_lang": null,
+      "license": "Pioneer Bible Translators (Redist=True)",
+      "hermes_archive_dir": "/media/clear/extradrive1/bible-brain-audio/davar_ot_factory/zaj",
+      "hermes_verified": {
+        "mp3_count": 90,
+        "timestamps_json_count": 90,
+        "zero_byte_mp3": 0,
+        "lora_checkpoint": true,
+        "disk_du": "3.1G"
+      }
+    },
+    "mgh": {
+      "iso": "mgh",
+      "name": "Makua",
+      "state": "DONE_OT",
+      "attempts": [
+        {
+          "attempt": "attempt1_luk",
+          "min_rms": 0.18966,
+          "mean_dur_ratio": 0.898,
+          "mean_speaker_sim": 0.8718,
+          "mean_gates_passed": 5.9,
+          "mean_mms_chrf": null,
+          "gt_speaker_sim": 0.908,
+          "gt_qa_gates": 6.0,
+          "gt_mms_chrf": null,
+          "passed": true,
+          "reasons": [],
+          "train_wall_s": 652.34,
+          "ckpt_dir": "/content/ot_factory/langs/mgh/omnivoice/attempt1_luk/exp/checkpoint-1000",
+          "prompt_vref": "LUK 1:1",
+          "speed": null
+        }
+      ],
+      "winning_attempt": "attempt1_luk",
+      "ot_done_chapters": 54,
+      "ot_total_chapters": 54,
+      "ot_done_verses": 1581,
+      "ot_total_verses": 1581,
+      "ot_audio_hours": 4.25,
+      "ot_eta_min": 0.0,
+      "current_chapter": "JON 4",
+      "synth_wall_s": 1299.0,
+      "tar_mb": 2934.28,
+      "alignment_mode": "MMS_FA_forced_align",
+      "region": "Mozambique",
+      "script": "Latn",
+      "audio_fileset": "MGHWBTN1DA",
+      "text_fileset": "MGHWBTN_ET",
+      "nt_text_source": "bible_brain",
+      "ebible_id": "mgh",
+      "mms_lang": null,
+      "license": "Wycliffe Bible Translators (Redist=True)",
+      "hermes_archive_dir": "/media/clear/extradrive1/bible-brain-audio/davar_ot_factory/mgh",
+      "hermes_verified": {
+        "mp3_count": 54,
+        "timestamps_json_count": 54,
+        "zero_byte_mp3": 0,
+        "lora_checkpoint": true,
+        "disk_du": "2.9G"
+      }
+    },
+    "ukr": {
+      "iso": "ukr",
+      "name": "Ukrainian",
+      "state": "SKIPPED_FAILED_QA",
+      "attempts": [
+        {
+          "attempt": "attempt1_luk",
+          "min_rms": 0.16687,
+          "mean_dur_ratio": 1.019,
+          "mean_speaker_sim": 0.8257,
+          "mean_gates_passed": 5.35,
+          "mean_mms_chrf": null,
+          "gt_speaker_sim": 0.8586,
+          "gt_qa_gates": 5.75,
+          "gt_mms_chrf": null,
+          "passed": false,
+          "reasons": [
+            "8-gate QA low (5.35/7 < 5.8)"
+          ],
+          "train_wall_s": 626.56,
+          "ckpt_dir": "/content/ot_factory/langs/ukr/omnivoice/attempt1_luk/exp/checkpoint-1000",
+          "prompt_vref": "LUK 1:4",
+          "speed": null
+        },
+        {
+          "attempt": "attempt2_expanded",
+          "min_rms": 0.18632,
+          "mean_dur_ratio": 0.9,
+          "mean_speaker_sim": 0.8249,
+          "mean_gates_passed": 5.35,
+          "mean_mms_chrf": null,
+          "gt_speaker_sim": 0.8586,
+          "gt_qa_gates": 5.75,
+          "gt_mms_chrf": null,
+          "passed": false,
+          "reasons": [
+            "8-gate QA low (5.35/7 < 5.8)"
+          ],
+          "train_wall_s": 920.55,
+          "ckpt_dir": "/content/ot_factory/langs/ukr/omnivoice/attempt2_expanded/exp/checkpoint-1500",
+          "prompt_vref": "LUK 1:39",
+          "speed": null
+        },
+        {
+          "attempt": "attempt3_gentle",
+          "min_rms": 0.19022,
+          "mean_dur_ratio": 0.882,
+          "mean_speaker_sim": 0.805,
+          "mean_gates_passed": 5.35,
+          "mean_mms_chrf": null,
+          "gt_speaker_sim": 0.8586,
+          "gt_qa_gates": 5.75,
+          "gt_mms_chrf": null,
+          "passed": false,
+          "reasons": [
+            "8-gate QA low (5.35/7 < 5.8)"
+          ],
+          "train_wall_s": 273.78,
+          "ckpt_dir": "/content/ot_factory/langs/ukr/omnivoice/attempt3_gentle/exp/checkpoint-400",
+          "prompt_vref": "LUK 1:39",
+          "speed": null
+        },
+        {
+          "attempt": "attempt3_0m",
+          "min_rms": 0.17377,
+          "mean_dur_ratio": 0.932,
+          "mean_speaker_sim": 0.8079,
+          "mean_gates_passed": 5.2,
+          "mean_mms_chrf": null,
+          "gt_speaker_sim": 0.8586,
+          "gt_qa_gates": 5.75,
+          "gt_mms_chrf": null,
+          "passed": false,
+          "reasons": [
+            "8-gate QA low (5.20/7 < 5.8)"
+          ],
+          "train_wall_s": 0.0,
+          "ckpt_dir": null,
+          "prompt_vref": "LUK 1:39",
+          "speed": null
+        }
+      ],
+      "alignment_mode": "MMS_FA_forced_align",
+      "region": "Europe",
+      "script": "Cyrl",
+      "audio_fileset": "UKRBIBN1DA",
+      "text_fileset": "UKRO30",
+      "nt_text_source": "bible_brain",
+      "ebible_id": "ukr1871",
+      "mms_lang": null,
+      "license": "Public Domain (ukr1871)",
+      "per_gate_diagnostics": {
+        "audited_attempt": "attempt1_luk",
+        "holdout_note": "ACT ch.1-4 rejected (speaker_sim=0.4482); auto-switched to MRK ch.1-4.",
+        "gt_non_pass_per_20": {
+          "A06_blind_indirect_triangulation_SKIP": 20,
+          "A03_narrator_voice_identity_WARN": 2,
+          "A03_narrator_voice_identity_FAIL": 1,
+          "A07_zoomed_span_pronunciation_and_oov_audit_WARN": 2
+        },
+        "gen_non_pass_per_20": {
+          "A06_blind_indirect_triangulation_SKIP": 20,
+          "A03_narrator_voice_identity_WARN": 8,
+          "A03_narrator_voice_identity_FAIL": 2,
+          "A02_studio_signal_and_artifacts_FAIL": 2,
+          "A02_studio_signal_and_artifacts_WARN": 1
+        },
+        "notes": "Genuine QA catch: A02 neural stutter/repetition loops (speech self-sim=0.947, 0.920) and A03 narrator identity drift."
+      }
+    }
+  },
+  "batch_c_awaiting_zip": [
+    {
+      "iso": "vid",
+      "name": "Vidunda",
+      "davar_id": "VIDWFW_DAVR_NT_N",
+      "ot_books": 24,
+      "ot_verses": 14552
+    },
+    {
+      "iso": "cwe",
+      "name": "Kwere",
+      "davar_id": "CWEWFW_DAVR_NT_N",
+      "ot_books": 5,
+      "ot_verses": 5852
+    },
+    {
+      "iso": "tap",
+      "name": "Taabwa",
+      "davar_id": "TAPWFW_DAVR_NT_N",
+      "ot_books": 11,
+      "ot_verses": 4989
+    }
+  ]
+}
