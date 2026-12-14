@@ -220,7 +220,7 @@ class QwenSpeechBPEModel(nn.Module):
 
         for step in range(max_len):
             with torch.amp.autocast("cuda", dtype=torch.bfloat16):
-                res = base_core(inputs_embeds=cur_emb, past_key_values=past_kv, use_cache=True)
+                res = base_core(inputs_embeds=cur_emb, cache=past_kv, use_cache=True)
                 past_kv = res.past_key_values
                 logits = self.speech_head(res.last_hidden_state[0, -1]).float()
             logits[self.bos_id] = -1e9
@@ -568,12 +568,12 @@ def main() -> int:
             (tokenizer.encode(format_prompt(iso, eng_text_by_vref[v["vref"]], domain="studio"), add_special_tokens=True), v["bpe"][:380].tolist())
             for v in luke_rows
         ]
+        base_lm.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         peft_lm.config.use_cache = False
         train_stage(wrapper, luke_examples, lr=1.2e-4, batch_size=args.batch_size, grad_accum=args.grad_accum, max_steps=args.luke_steps, label=f"v5-Luke-{iso}")
         wrapper.eval()
-
-        luke_emb_sd = {k: v.detach().cpu().clone() for k, v in wrapper.speech_emb.state_dict().items()}
-        luke_head_sd = {k: v.detach().cpu().clone() for k, v in wrapper.speech_head.state_dict().items()}
+        base_lm.gradient_checkpointing_disable()
+        peft_lm.config.use_cache = True
 
         eval_items: list[dict[str, Any]] = []
         if iso in v3_eval_sets:
@@ -607,7 +607,10 @@ def main() -> int:
         lang_wav_dir = wav_root / iso
         lang_wav_dir.mkdir(parents=True, exist_ok=True)
 
+        # Merge target Luke LoRA weights once for fast, zero-overhead autoregressive decoding
+        peft_lm.merge_adapter()
         verses_out: list[dict[str, Any]] = []
+        pred_bpe_list: list[tuple[str, list[int], list[float]]] = []
         for idx, item in enumerate(eval_items):
             vr = item["vref"]
             eng_txt = eng_text_by_vref[vr]
@@ -615,19 +618,7 @@ def main() -> int:
             pred_bpe, nlls, _ents = wrapper.generate_speech(p_ids, max_len=380, min_len=8, repetition_penalty=1.18)
             if len(pred_bpe) < 3:
                 pred_bpe, nlls = [0, 1, 2], [5.0, 5.0, 5.0]
-
-            peft_lm.set_adapter("v5_base")
-            wrapper.speech_emb.load_state_dict({k: v.cuda() for k, v in base_emb_sd.items()})
-            wrapper.speech_head.load_state_dict({k: v.cuda() for k, v in base_head_sd.items()})
-            best_b = np.full(len(pred_bpe), -1e9, dtype=np.float32)
-            for nn_k in top3_nn:
-                nn_p = tokenizer.encode(format_prompt(nn_k, eng_txt, domain=train_domains.get(nn_k, "studio")), add_special_tokens=True)
-                lp_nn, _ = wrapper.teacher_force_logprobs(nn_p, pred_bpe)
-                best_b = np.maximum(best_b, lp_nn)
-            peft_lm.set_adapter(target_adapter)
-            wrapper.speech_emb.load_state_dict({k: v.cuda() for k, v in luke_emb_sd.items()})
-            wrapper.speech_head.load_state_dict({k: v.cuda() for k, v in luke_head_sd.items()})
-            leak_delta = best_b - (-np.asarray(nlls, dtype=np.float32))
+            pred_bpe_list.append((eng_txt, pred_bpe, nlls))
 
             pred_medoids = expand_bpe_to_medoids(pred_bpe, token_to_medoids)
             safe_vr = vr.replace(" ", "_").replace(":", "_")
@@ -656,13 +647,30 @@ def main() -> int:
                 "n_pred_bpe": len(pred_bpe),
                 "hit_max_len": len(pred_bpe) >= 378,
                 "mean_nll": round(float(np.mean(nlls)), 4),
-                "mean_leak_delta": round(float(np.mean(leak_delta)), 4),
+                "mean_leak_delta": 0.0,
                 "has_unseen_oov": bool(unseen_oov),
                 "unseen_oov_words": unseen_oov[:6],
             })
             if (idx + 1) % 25 == 0 or (idx + 1) == len(eval_items):
                 eos_ok = 100.0 * sum(1 for r in verses_out if not r["hit_max_len"]) / len(verses_out)
                 print(f"  [{iso}] synthesized {idx+1}/{len(eval_items)} verses (clean EOS={eos_ok:.0f}%)", flush=True)
+
+        peft_lm.unmerge_adapter()
+
+        # Switch ONCE to v5_base (merged) to score cross-lingual leakage deltas across all verses
+        peft_lm.set_adapter("v5_base")
+        wrapper.speech_emb.load_state_dict({k: v.cuda() for k, v in base_emb_sd.items()})
+        wrapper.speech_head.load_state_dict({k: v.cuda() for k, v in base_head_sd.items()})
+        peft_lm.merge_adapter()
+        for row, (eng_txt, pred_bpe, nlls) in zip(verses_out, pred_bpe_list, strict=True):
+            best_b = np.full(len(pred_bpe), -1e9, dtype=np.float32)
+            for nn_k in top3_nn:
+                nn_p = tokenizer.encode(format_prompt(nn_k, eng_txt, domain=train_domains.get(nn_k, "studio")), add_special_tokens=True)
+                lp_nn, _ = wrapper.teacher_force_logprobs(nn_p, pred_bpe)
+                best_b = np.maximum(best_b, lp_nn)
+            leak_delta = best_b - (-np.asarray(nlls, dtype=np.float32))
+            row["mean_leak_delta"] = round(float(np.mean(leak_delta)), 4)
+        peft_lm.unmerge_adapter()
 
         vocoder = vocoder.cpu()
         ev_path.write_text(json.dumps({"discovered_neighbors": nn_ranked[:8], "verses": verses_out}, indent=2, ensure_ascii=False), encoding="utf-8")
