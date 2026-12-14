@@ -18,6 +18,7 @@ import heapq
 import random
 import time
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -175,6 +176,58 @@ def encode_bpe_seq(seq: list[int], merge_ranks: dict[tuple[int, int], tuple[int,
     return np.asarray(s, dtype=np.uint16)
 
 
+_WORKER_MAP: np.ndarray | None = None
+_WORKER_RANKS: dict[tuple[int, int], tuple[int, int]] | None = None
+
+
+def _init_bpe_worker(unit_map: np.ndarray, merge_ranks: dict[tuple[int, int], tuple[int, int]]) -> None:
+    global _WORKER_MAP, _WORKER_RANKS
+    _WORKER_MAP = unit_map
+    _WORKER_RANKS = merge_ranks
+
+
+def _encode_one_shard_worker(args_tuple: tuple[str, dict[str, Any]]) -> tuple[str, dict[str, Any] | None, int]:
+    k, shard = args_tuple
+    assert _WORKER_MAP is not None and _WORKER_RANKS is not None
+    iso = str(shard.get("iso3", "")).lower()
+    if iso in HELDOUT_ISOS:
+        return k, None, 0
+    lk = Path(k).name.replace(".pt.gz", "")
+    enc_vs: dict[str, Any] = {}
+    n_u = len(_WORKER_MAP)
+    for vr, v in shard.get("verses", {}).items():
+        u = np.asarray(v["units_10k"], dtype=np.int64)
+        u = u[(u >= 0) & (u < n_u)]
+        if len(u) < 4:
+            continue
+        bpe = encode_bpe_seq(dedup_list(_WORKER_MAP[u].tolist()), _WORKER_RANKS)
+        if len(bpe) < 2:
+            continue
+        row = {
+            "vref": vr,
+            "book": v.get("book", ""),
+            "chapter": int(v.get("chapter", 1)),
+            "duration_s": float(v.get("duration_s", 0.0)),
+            "bpe": bpe,
+        }
+        if v.get("eng_text"):
+            row["eng_text"] = v["eng_text"]
+        enc_vs[vr] = row
+    if not enc_vs:
+        return lk, None, 0
+    return (
+        lk,
+        {
+            "iso3": iso,
+            "language": shard.get("language", ""),
+            "source": shard.get("source", ""),
+            "domain": shard.get("domain", "studio"),
+            "verses": enc_vs,
+        },
+        len(enc_vs),
+    )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--kmeans-path", type=Path, default=Path("/content/seamless_cache/kmeans_10k.npy"))
@@ -203,23 +256,23 @@ def main() -> int:
     unit_freq = np.zeros(km.shape[0], dtype=np.float64)
     sampled_raw_seqs: list[np.ndarray] = []
 
-    print(f"[World-BPE] Downloading {len(sample_keys)} diverse shards to fit K={args.k_clusters} medoids + {args.num_merges} merges...", flush=True)
-    for idx, k in enumerate(sample_keys, 1):
-        shard = store.download_pt_gz(k)
-        iso = str(shard.get("iso3", "")).lower()
-        if iso in HELDOUT_ISOS:
-            continue
-        vs = list(shard.get("verses", {}).values())
-        rng.shuffle(vs)
-        for v in vs[: args.utts_per_lang_bpe]:
-            u = np.asarray(v["units_10k"], dtype=np.int64)
-            u = u[(u >= 0) & (u < km.shape[0])]
-            if len(u) < 4:
+    print(f"[World-BPE] Downloading {len(sample_keys)} diverse shards in parallel to fit K={args.k_clusters} medoids + {args.num_merges} merges...", flush=True)
+    with ThreadPoolExecutor(max_workers=16) as dl_pool:
+        for idx, shard in enumerate(dl_pool.map(store.download_pt_gz, sample_keys), 1):
+            iso = str(shard.get("iso3", "")).lower()
+            if iso in HELDOUT_ISOS:
                 continue
-            np.add.at(unit_freq, u, 1.0)
-            sampled_raw_seqs.append(u.astype(np.uint16))
-        if idx % 100 == 0 or idx == len(sample_keys):
-            print(f"  sampled {idx}/{len(sample_keys)} shards ({len(sampled_raw_seqs):,} utterances)", flush=True)
+            vs = list(shard.get("verses", {}).values())
+            rng.shuffle(vs)
+            for v in vs[: args.utts_per_lang_bpe]:
+                u = np.asarray(v["units_10k"], dtype=np.int64)
+                u = u[(u >= 0) & (u < km.shape[0])]
+                if len(u) < 4:
+                    continue
+                np.add.at(unit_freq, u, 1.0)
+                sampled_raw_seqs.append(u.astype(np.uint16))
+            if idx % 100 == 0 or idx == len(sample_keys):
+                print(f"  sampled {idx}/{len(sample_keys)} shards ({len(sampled_raw_seqs):,} utterances)", flush=True)
 
     # Fit weighted K=1024 acoustic clusters over the 10,000 kmeans centroids -> pick medoid per cluster
     weights = np.log1p(unit_freq) + 0.05
@@ -255,45 +308,37 @@ def main() -> int:
     store.put_json("tokenizers/speech_bpe_8192.json", tok_meta)
     print(f"[World-BPE] Uploaded tokenizers/speech_bpe_8192.json (vocab={vocab_size})", flush=True)
 
+    import os
+
+    n_workers = max(2, min(12, os.cpu_count() or 4))
+
     def _encode_shards(keys: list[str], label: str) -> dict[str, Any]:
         out: dict[str, Any] = {}
         tot_u = 0
-        for idx, k in enumerate(keys, 1):
-            shard = store.download_pt_gz(k)
-            iso = str(shard.get("iso3", "")).lower()
-            if iso in HELDOUT_ISOS:
-                continue
-            lk = Path(k).name.replace(".pt.gz", "")
-            enc_vs: dict[str, Any] = {}
-            for vr, v in shard.get("verses", {}).items():
-                u = np.asarray(v["units_10k"], dtype=np.int64)
-                u = u[(u >= 0) & (u < km.shape[0])]
-                if len(u) < 4:
-                    continue
-                bpe = encode_bpe_seq(dedup_list(unit10k_to_macro[u].tolist()), merge_ranks)
-                if len(bpe) < 2:
-                    continue
-                row = {
-                    "vref": vr,
-                    "book": v.get("book", ""),
-                    "chapter": int(v.get("chapter", 1)),
-                    "duration_s": float(v.get("duration_s", 0.0)),
-                    "bpe": bpe,
-                }
-                if v.get("eng_text"):
-                    row["eng_text"] = v["eng_text"]
-                enc_vs[vr] = row
-                tot_u += 1
-            if enc_vs:
-                out[lk] = {
-                    "iso3": iso,
-                    "language": shard.get("language", ""),
-                    "source": shard.get("source", ""),
-                    "domain": shard.get("domain", "studio"),
-                    "verses": enc_vs,
-                }
-            if idx % 100 == 0 or idx == len(keys):
-                print(f"  [{label}] encoded {idx}/{len(keys)} shards ({len(out)} langs, {tot_u:,} utts)", flush=True)
+        t_enc = time.time()
+        chunk_sz = 64
+        with (
+            ThreadPoolExecutor(max_workers=16) as dl_pool,
+            ProcessPoolExecutor(
+                max_workers=n_workers,
+                initializer=_init_bpe_worker,
+                initargs=(unit10k_to_macro, merge_ranks),
+            ) as enc_pool,
+        ):
+            done = 0
+            for start in range(0, len(keys), chunk_sz):
+                batch_keys = keys[start : start + chunk_sz]
+                shards = list(dl_pool.map(store.download_pt_gz, batch_keys))
+                for lk, blob, n_u in enc_pool.map(_encode_one_shard_worker, zip(batch_keys, shards, strict=True)):
+                    done += 1
+                    if blob is not None:
+                        out[lk] = blob
+                        tot_u += n_u
+                if done % 128 == 0 or done == len(keys):
+                    print(
+                        f"  [{label}] encoded {done}/{len(keys)} shards ({len(out)} langs, {tot_u:,} utts, {time.time()-t_enc:.1f}s)",
+                        flush=True,
+                    )
         return out
 
     stage_a = _encode_shards(studio_keys, "StageA-Studio")

@@ -22,7 +22,8 @@ from typing import Any
 import numpy as np
 import torch
 import torch.nn.functional as F
-from peft import LoraConfig, get_peft_model
+from peft import LoraConfig, get_peft_model, set_peft_model_state_dict
+from safetensors.torch import load_file as load_safetensors
 from sklearn.metrics import roc_auc_score
 from torch import nn
 from transformers import (
@@ -167,14 +168,14 @@ class QwenSpeechBPEModel(nn.Module):
             labels[i, :L] = lb
 
         base_core = self.qwen.base_model.model.model
+        valid = labels != -100
         with torch.amp.autocast("cuda", dtype=torch.bfloat16):
             h = base_core(inputs_embeds=inp_embeds, attention_mask=att_mask, use_cache=False).last_hidden_state
-            logits = self.speech_head(h)
+            logits = self.speech_head(h[valid])
         return F.cross_entropy(
-            logits.float().reshape(-1, self.total_speech),
-            labels.reshape(-1),
+            logits.float(),
+            labels[valid],
             weight=self.ce_weight,
-            ignore_index=-100,
         )
 
     @torch.no_grad()
@@ -274,15 +275,22 @@ def try_load_ckpt_from_r2(
     r2_prefix: str,
     adapter_name: str = "v5_base",
 ) -> bool:
-    if not store.exists(f"{r2_prefix}/speech_head.pt") or not store.exists(f"{r2_prefix}/adapter_config.json"):
+    if not store.exists(f"{r2_prefix}/speech_head.pt") or not store.exists(f"{r2_prefix}/adapter_model.safetensors"):
         return False
     local_dir.mkdir(parents=True, exist_ok=True)
     for fname in ("adapter_config.json", "adapter_model.safetensors", "speech_head.pt"):
-        store.download_file(f"{r2_prefix}/{fname}", local_dir / fname)
-    peft_lm.load_adapter(str(local_dir), adapter_name=adapter_name)
-    sh = torch.load(str(local_dir / "speech_head.pt"), weights_only=True)
+        if store.exists(f"{r2_prefix}/{fname}"):
+            store.download_file(f"{r2_prefix}/{fname}", local_dir / fname)
+    sd = load_safetensors(str(local_dir / "adapter_model.safetensors"), device="cpu")
+    set_peft_model_state_dict(peft_lm, sd, adapter_name=adapter_name)
+    peft_lm.set_adapter(adapter_name)
+    for n, p in peft_lm.named_parameters():
+        p.requires_grad = adapter_name in n
+    sh = torch.load(str(local_dir / "speech_head.pt"), map_location="cpu", weights_only=True)
     wrapper.speech_emb.load_state_dict(sh["emb"])
     wrapper.speech_head.load_state_dict(sh["head"])
+    for p in list(wrapper.speech_emb.parameters()) + list(wrapper.speech_head.parameters()):
+        p.requires_grad = True
     print(f"[v5] Resumed checkpoint from R2 -> {r2_prefix}", flush=True)
     return True
 
@@ -297,6 +305,7 @@ def train_stage(
     batch_size: int,
     grad_accum: int,
     max_steps: int,
+    start_step: int = 0,
     label: str,
     save_every: int = 0,
     save_fn: Any = None,
@@ -312,7 +321,7 @@ def train_stage(
         random.shuffle(s_idx)
     s_ptr = 0
 
-    step = 0
+    step = start_step
     losses: list[float] = []
     t0 = time.time()
     opt.zero_grad(set_to_none=True)
@@ -457,7 +466,12 @@ def main() -> int:
     if not try_load_ckpt_from_r2(args.out_dir / "v5_base", peft_lm, wrapper, store, r2_base_prefix):
         r2_stage_a_done = "checkpoints/v5_qwen3_8b/stageA_done"
         if not try_load_ckpt_from_r2(args.out_dir / "stageA_done", peft_lm, wrapper, store, r2_stage_a_done):
-            print(f"\n[v5] === Stage A: Clean Studio/Oral World Core ({args.stage_a_steps} steps, lr=2.5e-4) ===", flush=True)
+            start_a = 0
+            for cand_s in range(args.stage_a_steps - 500, 0, -500):
+                if try_load_ckpt_from_r2(args.out_dir / f"stageA_step{cand_s}", peft_lm, wrapper, store, f"checkpoints/v5_qwen3_8b/stageA_step{cand_s}"):
+                    start_a = cand_s
+                    break
+            print(f"\n[v5] === Stage A: Clean Studio/Oral World Core (step {start_a}->{args.stage_a_steps}, lr=2.5e-4) ===", flush=True)
             train_stage(
                 wrapper,
                 studio_examples,
@@ -465,6 +479,7 @@ def main() -> int:
                 batch_size=args.batch_size,
                 grad_accum=args.grad_accum,
                 max_steps=args.stage_a_steps,
+                start_step=start_a,
                 label="v5-StageA-Studio",
                 save_every=500,
                 save_fn=lambda s, m=peft_lm, w=wrapper: save_ckpt_and_sync_r2(
@@ -474,7 +489,12 @@ def main() -> int:
             save_ckpt_and_sync_r2(args.out_dir / "stageA_done", peft_lm, wrapper, store, r2_stage_a_done)
 
         if jf_examples and args.stage_b_steps > 0:
-            print(f"\n[v5] === Stage B: 65/35 World Studio + Demucs-JF Expansion ({args.stage_b_steps} steps, lr=1.2e-4) ===", flush=True)
+            start_b = 0
+            for cand_s in range(args.stage_b_steps - 500, 0, -500):
+                if try_load_ckpt_from_r2(args.out_dir / f"stageB_step{cand_s}", peft_lm, wrapper, store, f"checkpoints/v5_qwen3_8b/stageB_step{cand_s}"):
+                    start_b = cand_s
+                    break
+            print(f"\n[v5] === Stage B: 65/35 World Studio + Demucs-JF Expansion (step {start_b}->{args.stage_b_steps}, lr=1.2e-4) ===", flush=True)
             train_stage(
                 wrapper,
                 studio_examples,
@@ -484,6 +504,7 @@ def main() -> int:
                 batch_size=args.batch_size,
                 grad_accum=args.grad_accum,
                 max_steps=args.stage_b_steps,
+                start_step=start_b,
                 label="v5-StageB-World2500",
                 save_every=500,
                 save_fn=lambda s, m=peft_lm, w=wrapper: save_ckpt_and_sync_r2(
